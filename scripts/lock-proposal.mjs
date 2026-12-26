@@ -7,13 +7,15 @@
 // Usage:
 //   PROPOSAL_PASSWORD='...' node scripts/lock-proposal.mjs psyft
 //
-// Reads  private/proposals/<name>.html   (git-ignored, the readable source)
-// Writes public/proposals/<name>/index.html (safe to commit)
+// Reads  private/proposals/<name>/**/index.html  (git-ignored, the readable source)
+// Writes public/proposals/<name>/**/index.html   (safe to commit)
 //
-// Re-run after every edit to the source. Changing the password means re-running
-// with the new one; visitors who already unlocked will be asked again.
+// Every page under one name shares the password, and a visitor who unlocks one
+// page is not asked again on the others. Re-run after every edit to a source.
+// Re-running with the same password keeps existing visitors unlocked; a new
+// password asks everyone again.
 
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { webcrypto as crypto } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,13 +34,23 @@ if (!password) {
   process.exit(1);
 }
 
-const src = path.join(root, "private", "proposals", `${name}.html`);
-const out = path.join(root, "public", "proposals", name, "index.html");
-const html = await readFile(src);
+const srcDir = path.join(root, "private", "proposals", name);
+const outDir = path.join(root, "public", "proposals", name);
+const pages = (await readdir(srcDir, { recursive: true })).filter((f) => path.basename(f) === "index.html").sort();
+if (!pages.length) {
+  console.error(`No index.html found under ${path.relative(root, srcDir)}`);
+  process.exit(1);
+}
 
 const b64 = (buf) => Buffer.from(buf).toString("base64");
-const salt = crypto.getRandomValues(new Uint8Array(16));
-const iv = crypto.getRandomValues(new Uint8Array(12));
+
+// Reuse the salt of an earlier run so the same password gives the same key.
+let salt = crypto.getRandomValues(new Uint8Array(16));
+try {
+  const prev = (await readFile(path.join(outDir, "index.html"), "utf8")).match(/salt:"([A-Za-z0-9+/=]+)"/);
+  if (prev) salt = new Uint8Array(Buffer.from(prev[1], "base64"));
+} catch {}
+
 const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
 const key = await crypto.subtle.deriveKey(
   { name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" },
@@ -47,7 +59,12 @@ const key = await crypto.subtle.deriveKey(
   false,
   ["encrypt"],
 );
+
+for (const rel of pages) {
+const html = await readFile(path.join(srcDir, rel));
+const iv = crypto.getRandomValues(new Uint8Array(12));
 const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, html);
+const out = path.join(outDir, rel);
 
 const page = `<!DOCTYPE html>
 <html lang="en">
@@ -88,7 +105,7 @@ button:disabled{opacity:.6;cursor:default}
 <script>
 (function(){
   var P={salt:"${b64(salt)}",iv:"${b64(iv)}",data:"${b64(data)}",iter:${ITERATIONS}};
-  var STORE="twc-unlock:"+location.pathname.replace(/\\/(index\\.html)?$/,"").toLowerCase();
+  var STORE="twc-unlock:${name}";
   var bytes=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
   var gate=document.getElementById("gate"),pw=document.getElementById("pw"),go=document.getElementById("go"),msg=document.getElementById("msg");
   function importKey(raw){return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"])}
@@ -122,4 +139,5 @@ button:disabled{opacity:.6;cursor:default}
 
 await mkdir(path.dirname(out), { recursive: true });
 await writeFile(out, page);
-console.log(`Locked ${path.relative(root, src)} -> ${path.relative(root, out)} (${page.length} bytes)`);
+console.log(`Locked ${path.relative(root, path.join(srcDir, rel))} -> ${path.relative(root, out)} (${page.length} bytes)`);
+}
