@@ -10,6 +10,9 @@
 // Reads  private/proposals/<name>/**/index.html  (git-ignored, the readable source)
 // Writes public/proposals/<name>/**/index.html   (safe to commit)
 //
+// If private/proposals/<name>/tracker.js exists it is added to every page, inside
+// the encrypted part, with TWC_PROPOSAL and TWC_PAGE set for it.
+//
 // Every page under one name shares the password, and a visitor who unlocks one
 // page is not asked again on the others. Re-run after every edit to a source.
 // Re-running with the same password keeps existing visitors unlocked; a new
@@ -60,8 +63,20 @@ const key = await crypto.subtle.deriveKey(
   ["encrypt"],
 );
 
+let tracker = "";
+try {
+  tracker = await readFile(path.join(srcDir, "tracker.js"), "utf8");
+} catch {}
+
 for (const rel of pages) {
-const html = await readFile(path.join(srcDir, rel));
+let html = await readFile(path.join(srcDir, rel), "utf8");
+if (tracker) {
+  const pageName = path.dirname(rel) === "." ? "main" : path.dirname(rel);
+  const tag = `<script>var TWC_PROPOSAL=${JSON.stringify(name)},TWC_PAGE=${JSON.stringify(pageName)};\n${tracker}</script>\n`;
+  if (!html.includes("</body>")) throw new Error(`${rel} has no </body> to place the tracker before`);
+  html = html.replace("</body>", () => tag + "</body>");
+}
+html = new TextEncoder().encode(html);
 const iv = crypto.getRandomValues(new Uint8Array(12));
 const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, html);
 const out = path.join(outDir, rel);
@@ -129,7 +144,7 @@ button:disabled{opacity:.6;cursor:default}
   if(saved){open(bytes(saved).buffer).catch(function(){try{localStorage.removeItem(STORE)}catch(e){}show()})}else show();
   gate.addEventListener("submit",function(e){
     e.preventDefault();go.disabled=true;msg.textContent="";
-    derive(pw.value).then(open).catch(function(){go.disabled=false;msg.textContent="That password didn't work. Try again.";pw.select()});
+    derive(pw.value).then(function(raw){try{sessionStorage.setItem("twc-entered:${name}","1")}catch(e){}return open(raw)}).catch(function(){go.disabled=false;msg.textContent="That password didn't work. Try again.";pw.select()});
   });
 })();
 </script>
