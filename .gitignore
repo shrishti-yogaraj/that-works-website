@@ -10,3 +10,6 @@ src/.DS_Store
 !.env.example
 studio/node_modules/
 studio/dist/
+
+# Plain-text sources of password-protected pages. The repo is public: never commit these.
+private/
