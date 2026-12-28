@@ -13,3 +13,6 @@ studio/dist/
 
 # Plain-text sources of password-protected pages. The repo is public: never commit these.
 private/
+
+# Proposal studio backups hold private client notes and prices. Never commit them.
+proposal-studio-backup-*.json

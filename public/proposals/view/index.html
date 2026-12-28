@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Private page · That Works Co</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  Client proposal pages: thatworksco.com/proposals/{address}.
+  This file holds no proposal. It asks for the password, sends it to the server,
+  and only then receives that client's page: a snapshot published from the
+  proposal studio, built from the proposal's content only.
+  The key below is the public "anon" key. On its own it can read nothing.
+-->
+<style id="gate-css">
+:root{--bg:#f4f6f5;--surface:#fff;--ink:#14211f;--muted:#5a6b68;--line:#d9e0de;--accent:#e2572b}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1716;--surface:#172221;--ink:#e9f0ee;--muted:#9bb0ac;--line:#2a3937;--accent:#ff7a4d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.5}
+#gate{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+#gate[hidden]{display:none}
+#gate .eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+#gate h1{font-family:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;font-size:1.7rem;line-height:1.15;letter-spacing:-.01em;margin:0}
+#gate label{font-size:.95rem;color:var(--muted)}
+#gate input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+#gate button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:12px 14px;min-height:46px;background:var(--accent);color:#fff}
+#gate button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#msg{font-size:.9rem;color:var(--accent);min-height:1.4em;margin:0}
+</style>
+<style id="page-css" media="not all">
+/* The proposal's own styles arrive with the snapshot. These are only for what the
+   visitor can do on the page: pick modules, set the order, tick, write, send. */
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.cp-wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+.cp-wrap>.doc{max-width:900px;margin:0 auto;padding:32px 0 60px}
+.cp-pick{align-self:flex-start;margin-top:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600;font-size:.95rem}
+.cp-pick[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.fails ul.cp-ticks{list-style:none;padding-left:0}
+.cp-fail{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:4px 0}
+.cp-fail input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
+.cp-note{display:flex;flex-direction:column;gap:6px;max-width:65ch}
+.cp-note label,.cp-field label{font-size:.82rem;font-weight:700;color:var(--muted)}
+.cp-note textarea,.cp-field textarea,.cp-field input{width:100%;font-size:16px;line-height:1.5;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cp-note textarea,.cp-field textarea{min-height:84px;resize:vertical}
+.cp-send{display:flex;flex-direction:column;gap:16px;padding-top:36px;border-top:2px solid var(--ink);scroll-margin-top:24px}
+.cp-send p{max-width:65ch}
+.cp-field{display:flex;flex-direction:column;gap:6px;max-width:65ch}
+#cp-summary{width:100%;max-width:65ch;min-height:220px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.cp-row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.cp-cta{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:12px 20px;min-height:46px}
+.cp-cta:disabled{opacity:.6;cursor:default}
+.cp-link{border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;padding:10px 4px;min-height:44px}
+.cp-small{font-size:.88rem;color:var(--muted)}
+
+.cp-plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.cp-plan h2{font-size:1.25rem}
+.cp-plan p{font-size:.9rem;color:var(--muted)}
+.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cp-list li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px;background:var(--bg)}
+.cp-list li.on{border-color:var(--ink)}
+.cp-list li.over{outline:2px dashed var(--accent)}
+.cp-list .rank{flex:none;width:1.4em;font-weight:700;font-variant-numeric:tabular-nums}
+.cp-list li.off .rank{display:none}
+.cp-list a{flex:1;color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;padding:6px 0}
+.cp-list li.off a{font-weight:500;color:var(--muted)}
+.cp-list .btns{display:flex;gap:4px;flex:none}
+.cp-list .btns button{width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font-size:1rem;font-weight:600}
+.cp-list .btns button:disabled{opacity:.3;cursor:default}
+.cp-count{font-size:.88rem;color:var(--muted)}
+.cp-close{display:none}
+.cp-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg)}
+.cp-bar button{border:1.5px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:var(--bg);border-radius:999px;padding:10px 16px;white-space:nowrap;font-size:.95rem;min-height:46px;font-weight:600}
+.cp-bar button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.cp-shade{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.45)}
+.cp-shade[hidden]{display:none}
+
+/* phone and tablet: the plan is a sheet that slides up from the bar */
+@media (max-width:1099px){
+  .cp-plan{position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:18px 18px 0 0;border-bottom:0;max-height:82vh;max-height:82dvh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+  .cp-plan.open{transform:none;visibility:visible;transition:transform .22s ease}
+  .cp-close{display:inline-flex;align-items:center;justify-content:center;align-self:flex-end;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;margin-bottom:-6px}
+}
+@media (prefers-reduced-motion:reduce){.cp-plan{transition:none!important}}
+/* wide screens: the plan sits beside the proposal and the bar is not needed */
+@media (min-width:1100px){
+  body{padding-bottom:0}
+  .cp-wrap{display:grid;grid-template-columns:minmax(0,900px) minmax(280px,340px);gap:48px;justify-content:center;align-items:start}
+  .cp-wrap>.doc{margin:0;width:100%}
+  .cp-plan{position:sticky;top:20px;margin-top:32px;max-height:calc(100vh - 40px);overflow:auto}
+  .cp-bar,.cp-shade{display:none!important}
+}
+@media (max-width:640px){
+  .cp-wrap{padding:0 16px}
+  .cp-wrap>.doc{padding-top:20px;gap:40px}
+  .key{position:static}
+}
+@media print{.cp-bar,.cp-plan,.cp-pick,.cp-shade{display:none!important}}
+</style>
+</head>
+<body>
+<form id="gate" hidden>
+  <p class="eyebrow">That Works Co</p>
+  <h1>This page is private</h1>
+  <label for="pw">Enter the password to open it.</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <button id="go" type="submit">Open</button>
+  <p id="msg" role="alert"></p>
+</form>
+<noscript>This page needs JavaScript to open.</noscript>
+<script>
+(function(){
+  var API="https://idhetlrhruziztkuaeap.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkaGV0bHJocnV6aXp0a3VhZWFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NDYyMzIsImV4cCI6MjEwMjIyMjIzMn0.hiu9k9VmYkkCcaMbY_5P1nC0wSyU7qSIQu3Y7x9nf5U";
+  var slug=(location.pathname.split("/").filter(Boolean)[1]||"").toLowerCase();
+  var TOKEN="twc-proposal:"+slug,PLAN="twc-plan:"+slug,token=null;
+  try{token=localStorage.getItem(TOKEN)}catch(e){}
+  var $=function(i){return document.getElementById(i)};
+  var gate=$("gate"),pw=$("pw"),go=$("go"),msg=$("msg");
+
+  function rpc(name,body){
+    return fetch(API+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()});
+  }
+  function showGate(text){gate.hidden=false;msg.textContent=text||"";go.disabled=false;go.textContent="Open";try{pw.focus()}catch(e){}}
+  function opened(r){
+    if(r.token){token=r.token;try{localStorage.setItem(TOKEN,token)}catch(e){}}
+    render(r.html);
+  }
+  gate.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!pw.value)return;
+    go.disabled=true;go.textContent="Opening…";msg.textContent="";
+    rpc("studio_open_client_page",{p_slug:slug,p_password:pw.value}).then(function(r){
+      if(r&&r.ok){opened(r);return}
+      pw.value="";
+      if(r&&r.reason==="locked")showGate("Too many tries. Please wait "+r.minutes+(r.minutes===1?" minute":" minutes")+" and try again.");
+      else showGate("That password didn't work."+(r&&r.left>0?" "+r.left+(r.left===1?" try":" tries")+" left before a short wait.":""));
+    }).catch(function(){showGate("Couldn't reach the page. Check your connection and try again.")});
+  });
+  if(token)rpc("studio_open_client_page",{p_slug:slug,p_token:token}).then(function(r){
+    if(r&&r.ok)opened(r);else{token=null;try{localStorage.removeItem(TOKEN)}catch(e){}showGate()}
+  }).catch(function(){showGate()});
+  else showGate();
+
+  /* ---------- the proposal ---------- */
+  function render(html){
+    var d=new DOMParser().parseFromString(html,"text/html"),src=d.querySelector("main.doc")||d.body;
+    document.title=d.title||"Proposal";
+    $("gate-css").remove();gate.remove();
+    Array.prototype.forEach.call(d.querySelectorAll("style"),function(s){var n=document.createElement("style");n.textContent=s.textContent;document.head.insertBefore(n,$("page-css"))});
+    $("page-css").media="all";
+    var wrap=document.createElement("div");wrap.className="cp-wrap";
+    var main=document.createElement("main");main.className="doc";main.id="doc";main.innerHTML=src.innerHTML;
+    wrap.appendChild(main);document.body.appendChild(wrap);
+    interact(main,wrap);
+    scrollTo(0,0);
+  }
+
+  function interact(main,wrap){
+    var el=function(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+    var M=[],byId={};
+    Array.prototype.forEach.call(main.querySelectorAll("section.module:not(.text)"),function(sec){
+      var h=sec.querySelector(".mhead h2");if(!h)return;
+      var c=h.cloneNode(true);Array.prototype.forEach.call(c.querySelectorAll(".marks,.chip"),function(x){x.remove()});
+      var chip=sec.querySelector(".mhead .chip.sc");
+      var m={id:sec.id.replace(/^sec-/,""),name:c.textContent.trim(),sec:sec,inScope:!!chip&&/in scope/i.test(chip.textContent),fails:[]};
+      M.push(m);byId[m.id]=m;
+      var pick=el("button","cp-pick");pick.type="button";pick.dataset.pick=m.id;sec.querySelector(".mhead").appendChild(pick);
+      var ul=sec.querySelector(".fails ul");
+      if(ul){ul.classList.add("cp-ticks");Array.prototype.forEach.call(ul.children,function(li,j){
+        var seen=li.querySelector(".seen"),t=li.cloneNode(true);Array.prototype.forEach.call(t.querySelectorAll(".seen,.marks"),function(x){x.remove()});
+        m.fails.push(t.textContent.trim());
+        var lab=el("label","cp-fail"),box=el("input"),span=el("span");box.type="checkbox";box.dataset.fail=m.id+"|"+j;
+        while(li.firstChild)span.appendChild(li.firstChild);
+        lab.appendChild(box);lab.appendChild(span);li.appendChild(lab);
+      })}
+      var note=el("div","cp-note"),nl=el("label",null,"Your notes on this module"),ta=el("textarea");
+      ta.id="cp-note-"+m.id;nl.htmlFor=ta.id;ta.dataset.note=m.id;ta.placeholder="What fits, what doesn't, what you'd change";
+      note.appendChild(nl);note.appendChild(ta);sec.appendChild(note);
+    });
+    if(!M.length)return;
+
+    var send=el("section","cp-send");send.id="send-back";
+    send.innerHTML='<h2>Send it back</h2>'+
+      '<p>This summary updates as you pick, tick and write. Your picks and notes are saved in this browser only, so nothing reaches anyone until you send it.</p>'+
+      '<div class="cp-field"><label for="cp-general">Anything else</label><textarea id="cp-general" placeholder="Questions, constraints, things we missed"></textarea></div>'+
+      '<div class="cp-field"><label for="cp-from">Your name</label><input id="cp-from" type="text" autocomplete="name"></div>'+
+      '<textarea id="cp-summary" readonly aria-label="Your summary"></textarea>'+
+      '<div class="cp-row"><button class="cp-cta" id="cp-send" type="button">Send this to Shrishti</button><button class="cp-link" id="cp-copy" type="button">or copy the text</button></div>'+
+      '<p class="cp-small" id="cp-out" role="status"></p>';
+    var more=main.querySelector("footer.more");if(more)main.insertBefore(send,more);else main.appendChild(send);
+
+    var plan=el("aside","cp-plan");plan.id="cp-plan";plan.setAttribute("aria-labelledby","cp-plan-h");
+    plan.innerHTML='<button type="button" class="cp-close" id="cp-close">Close</button><h2 id="cp-plan-h">Your plan</h2>'+
+      '<p>Use the arrows to set the order. Add or remove modules here or as you read.</p>'+
+      '<ol class="cp-list" id="cp-picked"></ol><div class="sub">Not picked</div><ul class="cp-list" id="cp-rest"></ul>'+
+      '<p class="cp-count" id="cp-count"></p><button class="cp-cta" id="cp-review" type="button">Review and send</button>';
+    wrap.appendChild(plan);
+    var shade=el("div","cp-shade");shade.hidden=true;document.body.appendChild(shade);
+    var bar=el("div","cp-bar");bar.innerHTML='<button type="button" id="cp-open" aria-controls="cp-plan" aria-expanded="false"></button><button type="button" class="go" id="cp-bar-send">Review and send</button>';
+    document.body.appendChild(bar);
+
+    var ids=M.map(function(m){return m.id});
+    var S={order:ids.slice(),picked:{},fails:{},notes:{},from:""};
+    M.forEach(function(m){if(m.inScope)S.picked[m.id]=1});
+    try{
+      var saved=JSON.parse(localStorage.getItem(PLAN));
+      if(saved&&Array.isArray(saved.order)){
+        var o=saved.order.filter(function(x){return byId[x]});
+        S={order:o.concat(ids.filter(function(x){return o.indexOf(x)<0})),picked:saved.picked||{},fails:saved.fails||{},notes:saved.notes||{},from:saved.from||""};
+      }
+    }catch(e){}
+    var keep=function(){try{localStorage.setItem(PLAN,JSON.stringify(S))}catch(e){}};
+    var picked=function(){return S.order.filter(function(id){return S.picked[id]&&byId[id]})};
+    function setOrder(p){S.order=p.concat(ids.filter(function(x){return p.indexOf(x)<0}));sync()}
+    function move(id,d){var p=picked(),i=p.indexOf(id),j=i+d;if(j<0||j>=p.length)return;var t=p[i];p[i]=p[j];p[j]=t;setOrder(p);var b=document.querySelector('#cp-picked li[data-id="'+id+'"] button[data-dir="'+d+'"]');if(b&&!b.disabled)b.focus()}
+    function toggle(id){if(S.picked[id]){delete S.picked[id];sync()}else{S.picked[id]=1;setOrder(picked().filter(function(x){return x!==id}).concat([id]))}}
+    function dropOn(from,to){var p=picked().filter(function(x){return x!==from});p.splice(p.indexOf(to),0,from);S.picked[from]=1;setOrder(p)}
+    function failList(){var f=[];M.forEach(function(m){m.fails.forEach(function(t,j){if(S.fails[m.id+"|"+j])f.push({module:m.name,text:t})})});return f}
+    function noteList(){return M.filter(function(m){return (S.notes[m.id]||"").trim()}).map(function(m){return {module:m.name,text:S.notes[m.id].trim()}})}
+    function summary(){
+      var p=picked(),L=["My picks, in order:"];
+      if(p.length)p.forEach(function(id,i){L.push((i+1)+". "+byId[id].name)});else L.push("(none yet)");
+      var f=failList();if(f.length){L.push("","What sounds familiar:");f.forEach(function(x){L.push("- ["+x.module+"] "+x.text)})}
+      var n=noteList();if(n.length){L.push("","My notes:");n.forEach(function(x){L.push("- "+x.module+": "+x.text)})}
+      if((S.notes.general||"").trim())L.push("","Anything else:",S.notes.general.trim());
+      if((S.from||"").trim())L.push("","From: "+S.from.trim());
+      return L.join("\n");
+    }
+    function row(id,on,i,n){
+      var m=byId[id],li=el("li",on?"on":"off");li.dataset.id=id;
+      var a=el("a",null,m.name);a.href="#sec-"+id;a.addEventListener("click",function(){closePlan()});
+      var btns=el("span","btns");
+      var mk=function(txt,label,fn,dis,dir){var b=el("button",null,txt);b.type="button";b.setAttribute("aria-label",label+": "+m.name);b.disabled=!!dis;if(dir)b.dataset.dir=dir;b.addEventListener("click",fn);btns.appendChild(b)};
+      li.appendChild(el("span","rank",on?String(i+1):""));li.appendChild(a);
+      if(on){
+        mk("↑","Move up",function(){move(id,-1)},i===0,-1);mk("↓","Move down",function(){move(id,1)},i===n-1,1);mk("×","Remove",function(){toggle(id)});
+        li.draggable=true;
+        li.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move"});
+        li.addEventListener("dragover",function(e){e.preventDefault();li.classList.add("over")});
+        li.addEventListener("dragleave",function(){li.classList.remove("over")});
+        li.addEventListener("drop",function(e){e.preventDefault();li.classList.remove("over");var from=e.dataTransfer.getData("text/plain");if(byId[from]&&from!==id)dropOn(from,id)});
+      }else mk("+","Add",function(){toggle(id)});
+      li.appendChild(btns);return li;
+    }
+    function sync(){
+      var p=picked(),a=$("cp-picked"),b=$("cp-rest");
+      a.replaceChildren.apply(a,p.map(function(id,i){return row(id,true,i,p.length)}));
+      b.replaceChildren.apply(b,ids.filter(function(id){return !S.picked[id]}).map(function(id){return row(id,false)}));
+      b.previousElementSibling.hidden=!b.children.length;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"),function(x){var on=!!S.picked[x.dataset.pick];x.setAttribute("aria-pressed",on);x.textContent=on?"✓ In your plan":"+ Add to your plan"});
+      Array.prototype.forEach.call(document.querySelectorAll("[data-fail]"),function(x){x.checked=!!S.fails[x.dataset.fail]});
+      var k=failList().length;
+      $("cp-count").textContent=p.length+" of "+M.length+" modules picked"+(k?" · "+k+" ticked":"");
+      $("cp-open").textContent="Your plan ("+p.length+")";$("cp-open").setAttribute("aria-label","Your plan: "+p.length+(p.length===1?" module":" modules")+" picked");
+      $("cp-summary").value=summary();
+      keep();
+    }
+    function openPlan(){plan.classList.add("open");shade.hidden=false;$("cp-open").setAttribute("aria-expanded","true");$("cp-close").focus()}
+    function closePlan(){if(!plan.classList.contains("open"))return;plan.classList.remove("open");shade.hidden=true;$("cp-open").setAttribute("aria-expanded","false")}
+    function toSend(){closePlan();send.scrollIntoView()}
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-note]"),function(t){t.value=S.notes[t.dataset.note]||""});
+    $("cp-general").value=S.notes.general||"";$("cp-from").value=S.from||"";
+    document.addEventListener("click",function(e){var b=e.target.closest("[data-pick]");if(b)toggle(b.dataset.pick)});
+    document.addEventListener("change",function(e){var c=e.target.closest("[data-fail]");if(!c)return;if(c.checked)S.fails[c.dataset.fail]=1;else delete S.fails[c.dataset.fail];sync()});
+    document.addEventListener("input",function(e){
+      var t=e.target;
+      if(t.id==="cp-general")S.notes.general=t.value;else if(t.id==="cp-from")S.from=t.value;else if(t.dataset&&t.dataset.note)S.notes[t.dataset.note]=t.value;else return;
+      $("cp-summary").value=summary();keep();
+    });
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")closePlan()});
+    $("cp-open").addEventListener("click",function(){plan.classList.contains("open")?closePlan():openPlan()});
+    $("cp-close").addEventListener("click",function(){closePlan();$("cp-open").focus()});
+    shade.addEventListener("click",closePlan);
+    $("cp-review").addEventListener("click",toSend);$("cp-bar-send").addEventListener("click",toSend);
+    $("cp-copy").addEventListener("click",function(){
+      var t=$("cp-summary"),out=$("cp-out");
+      (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){out.textContent="Copied."},function(){t.focus();t.select();out.textContent="Select the text above and copy it."});
+    });
+    $("cp-send").addEventListener("click",function(){
+      var b=$("cp-send"),out=$("cp-out");
+      var payload={picks:picked().map(function(id){return byId[id].name}),familiar:failList(),notes:noteList(),general:(S.notes.general||"").trim(),from:(S.from||"").trim(),test:location.hostname==="localhost"};
+      b.disabled=true;out.textContent="Sending…";
+      rpc("studio_client_reply",{p_slug:slug,p_token:token,p_payload:payload}).then(function(r){
+        if(r&&r.ok)out.textContent="Sent. Shrishti has it.";
+        else if(r&&r.reason==="password")out.textContent="This page has been updated since you opened it. Copy the text, reload the page and enter the password again.";
+        else throw new Error("not sent");
+      }).catch(function(){out.textContent="That didn't send. Copy the text and email it to Shrishti."}).then(function(){b.disabled=false});
+    });
+    sync();
+  }
+})();
+</script>
+</body>
+</html>

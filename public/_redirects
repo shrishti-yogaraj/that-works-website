@@ -1,1 +1,10 @@
+# Client proposal pages published from the proposal studio: /proposals/{address}.
+# Pages that exist as files (such as /proposals/psyft/) are served as they are,
+# because these rules never override a real file. The site's own React pages
+# under /proposals are listed first so they keep working.
+/proposals            /index.html                  200
+/proposals/in10s      /index.html                  200
+/proposals/groyouth   /index.html                  200
+/proposals/*          /proposals/view/index.html   200
+
 /*    /index.html   200

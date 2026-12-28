@@ -38,3 +38,14 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
     Cross-Origin-Opener-Policy = "same-origin"
+
+# The proposal studio and the client proposal shell are private tools: keep them out of search.
+[[headers]]
+  for = "/studio/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/proposals/view/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
