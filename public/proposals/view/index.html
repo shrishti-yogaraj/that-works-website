@@ -32,71 +32,84 @@ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center
 #msg{font-size:.9rem;color:var(--accent);min-height:1.4em;margin:0}
 </style>
 <style id="page-css" media="not all">
-/* The proposal's own styles arrive with the snapshot. These are only for what the
-   visitor can do on the page: pick modules, set the order, tick, write, send. */
+/* The proposal's own styles arrive with the snapshot. These are for what the visitor
+   can do on the page (pick modules, set the order, tick, write, send), laid out like
+   the Psyft page: a reading column with a "Your plan" rail beside it. */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-.cp-wrap{max-width:1320px;margin:0 auto;padding:0 20px}
-.cp-wrap>.doc{max-width:900px;margin:0 auto;padding:32px 0 60px}
-.cp-pick{align-self:flex-start;margin-top:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600;font-size:.95rem}
-.cp-pick[aria-pressed=true]{background:var(--ink);color:var(--surface)}
-.fails ul.cp-ticks{list-style:none;padding-left:0}
-.cp-fail{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:4px 0}
-.cp-fail input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
-.cp-note{display:flex;flex-direction:column;gap:6px;max-width:65ch}
-.cp-note label,.cp-field label{font-size:.82rem;font-weight:700;color:var(--muted)}
-.cp-note textarea,.cp-field textarea,.cp-field input{width:100%;font-size:16px;line-height:1.5;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.cp-note textarea,.cp-field textarea{min-height:84px;resize:vertical}
-.cp-send{display:flex;flex-direction:column;gap:16px;padding-top:36px;border-top:2px solid var(--ink);scroll-margin-top:24px}
+.cp-wrap{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+.cp-wrap>.doc{max-width:none;margin:0;padding:0}
+.cp-wrap .toc{display:none}
+.cp-wrap .key{top:0;margin:-24px 0}
+.cp-wrap .module{scroll-margin-top:64px}
+.cp-wrap .mhead{display:grid;grid-template-columns:minmax(0,34ch) auto;justify-content:space-between;column-gap:18px;row-gap:6px;align-items:start}
+.cp-wrap .mhead>*{grid-column:1}
+.cp-wrap .mhead>.chip{justify-self:start;margin-left:0}
+.cp-wrap .mhead>.cp-pick{grid-column:2;grid-row:1/span 3}
+.cp-pick{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:42px;font-weight:600;white-space:nowrap}
+.cp-pick[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cp-wrap .fails li{padding:0}
+.cp-wrap .fails li:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cp-fail{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:12px 14px}
+.cp-fail input{flex:none;width:17px;height:17px;margin:4px 0 0;accent-color:var(--accent)}
+.cp-note,.cp-field{display:flex;flex-direction:column;gap:6px;max-width:65ch}
+.cp-note label,.cp-field label{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.cp-wrap textarea,.cp-field input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cp-wrap textarea{resize:vertical;min-height:70px}
+.cp-send{display:flex;flex-direction:column;gap:14px;padding-top:40px;border-top:2px solid var(--ink);scroll-margin-top:24px}
 .cp-send p{max-width:65ch}
-.cp-field{display:flex;flex-direction:column;gap:6px;max-width:65ch}
-#cp-summary{width:100%;max-width:65ch;min-height:220px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
-.cp-row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
-.cp-cta{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:12px 20px;min-height:46px}
+.cp-send #cp-summary{min-height:220px;font-size:.92rem}
+.cp-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.cp-cta{border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;padding:11px 14px;min-height:44px}
 .cp-cta:disabled{opacity:.6;cursor:default}
-.cp-link{border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;padding:10px 4px;min-height:44px}
+.cp-link{border:0;background:none;color:var(--muted);text-decoration:underline;padding:10px 0;min-height:44px}
 .cp-small{font-size:.88rem;color:var(--muted)}
 
-.cp-plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.cp-plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .cp-plan h2{font-size:1.25rem}
 .cp-plan p{font-size:.9rem;color:var(--muted)}
 .cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.cp-list li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px;background:var(--bg)}
-.cp-list li.on{border-color:var(--ink)}
+.cp-list li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:.93rem}
+.cp-list li.on{border-color:var(--ink);cursor:grab}
+.cp-list li.off{opacity:.65}
 .cp-list li.over{outline:2px dashed var(--accent)}
-.cp-list .rank{flex:none;width:1.4em;font-weight:700;font-variant-numeric:tabular-nums}
-.cp-list li.off .rank{display:none}
-.cp-list a{flex:1;color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;padding:6px 0}
-.cp-list li.off a{font-weight:500;color:var(--muted)}
-.cp-list .btns{display:flex;gap:4px;flex:none}
-.cp-list .btns button{width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font-size:1rem;font-weight:600}
-.cp-list .btns button:disabled{opacity:.3;cursor:default}
-.cp-count{font-size:.88rem;color:var(--muted)}
+.cp-list .rank{font-family:var(--display);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.cp-list a{color:inherit;text-decoration:none}
+.cp-list a:hover{text-decoration:underline}
+.cp-list .btns{display:flex;gap:2px}
+.cp-list .btns button{border:0;background:transparent;border-radius:6px;width:26px;height:26px;line-height:1;font-size:15px;color:var(--muted)}
+.cp-list .btns button:hover{background:var(--line);color:var(--ink)}
+.cp-list .btns button:disabled{opacity:.25;cursor:default}
+.cp-count{font-size:.9rem;color:var(--ink)!important}
 .cp-close{display:none}
 .cp-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg)}
-.cp-bar button{border:1.5px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:var(--bg);border-radius:999px;padding:10px 16px;white-space:nowrap;font-size:.95rem;min-height:46px;font-weight:600}
+.cp-bar button{border:1.5px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:var(--bg);border-radius:10px;padding:10px 16px;white-space:nowrap;font-size:.95rem;min-height:46px;font-weight:600}
 .cp-bar button.go{background:var(--accent);border-color:var(--accent);color:#fff}
 .cp-shade{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.45)}
 .cp-shade[hidden]{display:none}
 
-/* phone and tablet: the plan is a sheet that slides up from the bar */
-@media (max-width:1099px){
+/* phone and tablet: the plan is a sheet that slides up from the bar, with bigger buttons for thumbs */
+@media (max-width:960px){
   .cp-plan{position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:18px 18px 0 0;border-bottom:0;max-height:82vh;max-height:82dvh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
   .cp-plan.open{transform:none;visibility:visible;transition:transform .22s ease}
-  .cp-close{display:inline-flex;align-items:center;justify-content:center;align-self:flex-end;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;margin-bottom:-6px}
+  .cp-close{display:inline-flex;align-items:center;justify-content:center;align-self:flex-end;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;margin-bottom:-6px}
+  .cp-list li{padding:6px 6px 6px 10px;font-size:1rem}
+  .cp-list .btns{gap:4px}
+  .cp-list .btns button{width:42px;height:42px;font-size:17px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px}
 }
 @media (prefers-reduced-motion:reduce){.cp-plan{transition:none!important}}
 /* wide screens: the plan sits beside the proposal and the bar is not needed */
-@media (min-width:1100px){
+@media (min-width:961px){
   body{padding-bottom:0}
-  .cp-wrap{display:grid;grid-template-columns:minmax(0,900px) minmax(280px,340px);gap:48px;justify-content:center;align-items:start}
-  .cp-wrap>.doc{margin:0;width:100%}
-  .cp-plan{position:sticky;top:20px;margin-top:32px;max-height:calc(100vh - 40px);overflow:auto}
+  .cp-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;padding:40px 20px 80px;align-items:start}
+  .cp-plan{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
   .cp-bar,.cp-shade{display:none!important}
 }
 @media (max-width:640px){
-  .cp-wrap{padding:0 16px}
-  .cp-wrap>.doc{padding-top:20px;gap:40px}
-  .key{position:static}
+  .cp-wrap .mhead{grid-template-columns:minmax(0,1fr)}
+  .cp-wrap .mhead>.cp-pick{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
+  .cp-wrap .key{position:static}
 }
 @media print{.cp-bar,.cp-plan,.cp-pick,.cp-shade{display:none!important}}
 </style>
@@ -177,7 +190,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
         while(li.firstChild)span.appendChild(li.firstChild);
         lab.appendChild(box);lab.appendChild(span);li.appendChild(lab);
       })}
-      var note=el("div","cp-note"),nl=el("label",null,"Your notes on this module"),ta=el("textarea");
+      var note=el("div","cp-note"),nl=el("label",null,"Notes"),ta=el("textarea");
       ta.id="cp-note-"+m.id;nl.htmlFor=ta.id;ta.dataset.note=m.id;ta.placeholder="What fits, what doesn't, what you'd change";
       note.appendChild(nl);note.appendChild(ta);sec.appendChild(note);
     });
@@ -195,7 +208,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
     var plan=el("aside","cp-plan");plan.id="cp-plan";plan.setAttribute("aria-labelledby","cp-plan-h");
     plan.innerHTML='<button type="button" class="cp-close" id="cp-close">Close</button><h2 id="cp-plan-h">Your plan</h2>'+
-      '<p>Use the arrows to set the order. Add or remove modules here or as you read.</p>'+
+      '<p>Drag or use the arrows to set the order. Add or remove modules here or as you read.</p>'+
       '<ol class="cp-list" id="cp-picked"></ol><div class="sub">Not picked</div><ul class="cp-list" id="cp-rest"></ul>'+
       '<p class="cp-count" id="cp-count"></p><button class="cp-cta" id="cp-review" type="button">Review and send</button>';
     wrap.appendChild(plan);
@@ -254,7 +267,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"),function(x){var on=!!S.picked[x.dataset.pick];x.setAttribute("aria-pressed",on);x.textContent=on?"✓ In your plan":"+ Add to your plan"});
       Array.prototype.forEach.call(document.querySelectorAll("[data-fail]"),function(x){x.checked=!!S.fails[x.dataset.fail]});
       var k=failList().length;
-      $("cp-count").textContent=p.length+" of "+M.length+" modules picked"+(k?" · "+k+" ticked":"");
+      $("cp-count").textContent=p.length+" of "+M.length+" modules picked · "+k+" failure point"+(k===1?"":"s")+" ticked";
       $("cp-open").textContent="Your plan ("+p.length+")";$("cp-open").setAttribute("aria-label","Your plan: "+p.length+(p.length===1?" module":" modules")+" picked");
       $("cp-summary").value=summary();
       keep();
