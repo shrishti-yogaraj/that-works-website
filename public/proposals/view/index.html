@@ -127,6 +127,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #pp-go .cp-field,#pp-thread .cp-field{max-width:520px}
 #pp-thread textarea{min-height:96px}
 @media (max-width:640px){.cp-tabs button{flex:1}.cp-msg{max-width:100%}}
+
+.cp-tabs{flex-wrap:wrap}
+.cp-tabs .cp-tablink{display:inline-flex;align-items:center;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600;color:var(--muted);text-decoration:none}
+.cp-tabs .cp-tablink:hover,.cp-tabs button:hover{color:var(--ink)}
+.cp-tabs button[aria-selected=true]:hover{color:var(--bg)}
+.cp-wrap .xpage{margin-top:0;padding-top:0;border-top:0}
+.cp-wrap.cp-onpage:not(.cp-locked){display:block;max-width:940px}
+.cp-wrap.cp-onpage .cp-plan,.cp-wrap.cp-onpage~.cp-bar,.cp-wrap.cp-onpage~.cp-shade{display:none}
 </style>
 </head>
 <body>
@@ -184,7 +192,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var main=document.createElement("main");main.className="doc";main.id="doc";main.innerHTML=src.innerHTML;
     wrap.appendChild(main);document.body.appendChild(wrap);
     var planEl=main.querySelector("#tw-plan"),full=main.querySelector("#tw-full");
-    if(planEl&&full)locked(main,wrap,planEl,full);else interact(main,wrap);
+    if(full&&(planEl||main.querySelector(".xpage")||main.querySelector("#tw-links")))locked(main,wrap,planEl,full);else interact(main,wrap);
     scrollTo(0,0);
   }
 
@@ -192,14 +200,20 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   function locked(main,wrap,planEl,full){
     var el=function(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
     var get=function(k){try{return localStorage.getItem(k)||""}catch(e){return""}},put=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
-    wrap.classList.add("cp-locked");
+    if(planEl)wrap.classList.add("cp-locked");
     var fh=full.querySelector(".fullhead");if(fh)fh.remove();
+    var defs=[];if(planEl)defs.push(["plan","Your plan",planEl]);defs.push(["full",planEl?"Full proposal":"Proposal",full]);
+    Array.prototype.forEach.call(main.querySelectorAll(".xpage"),function(s){defs.push([s.id,s.dataset.title||"More",s])});
     var tabs=el("nav","cp-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Pages");
-    var T=[["plan","Your plan",planEl],["full","Full proposal",full]].map(function(x){
+    var T=defs.map(function(x){
       var b=el("button",null,x[1]);b.type="button";b.setAttribute("role","tab");b.dataset.tab=x[0];tabs.appendChild(b);
       b.addEventListener("click",function(){show(x[0]);scrollTo(0,0)});return {id:x[0],b:b,pane:x[2]}});
-    function show(id){T.forEach(function(x){var on=x.id===id;x.pane.hidden=!on;x.b.setAttribute("aria-selected",on)})}
-    main.insertBefore(tabs,main.firstChild);show("plan");
+    function show(id){T.forEach(function(x){var on=x.id===id;x.pane.hidden=!on;x.b.setAttribute("aria-selected",on)});wrap.classList.toggle("cp-onpage",id!=="full")}
+    var links=main.querySelector("#tw-links");
+    if(links){Array.prototype.forEach.call(links.querySelectorAll("a"),function(a){var l=el("a","cp-tablink",a.textContent+" ↗");l.href=a.getAttribute("href");tabs.appendChild(l)});links.remove()}
+    main.insertBefore(tabs,main.firstChild);
+    if(!planEl){interact(full,wrap);show("full");return}
+    show("plan");
     full.addEventListener("click",function(e){var a=e.target.closest('a[href^="#sec-"]');if(a){var s=document.getElementById(a.getAttribute("href").slice(1));if(s){e.preventDefault();s.scrollIntoView()}}});
 
     var RET="twc-ret:"+slug,NAME="twc-name:"+slug;

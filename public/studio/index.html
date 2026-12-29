@@ -442,6 +442,13 @@ body.present #stickies{display:none}
 .mvchip .vis[aria-pressed=true]{background:var(--sys);border-color:var(--sys);color:#fff}
 .planpage .key{position:static;margin:0}
 .pl i{text-transform:capitalize}
+
+/* Extra text pages on the client page */
+.xpage{display:flex;flex-direction:column;gap:14px;max-width:70ch;margin-top:56px;padding-top:22px;border-top:2px solid var(--ink)}
+.xpage h2{margin-top:18px}.xpage h3{margin-top:10px;font-size:1.15rem}
+.xpage ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.xpage a,#tw-links a{color:var(--accent)}
+#tw-links{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px}
 </style>
 </head>
 <body class="work athome">
@@ -921,7 +928,7 @@ function renderDoc(cl,exp){
   if(!S.length&&!e&&!cl)h+=`<p class="empty">This proposal has no modules yet. Press "Edit content" to add some.</p>`;
   if(sp&&!e)h+=totals(cl);
   if(cl){const L=links();if(L.length)h+=`<footer class="more">More from That Works Co: ${L.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join(" · ")}</footer>`}
-  if(cl&&pl().locked)return planHtml(exp)+`<div id="tw-full"><h2 class="fullhead">The full proposal</h2>${h}</div>`;
+  if(cl&&(pl().locked||xpages().length))return (pl().locked?planHtml(exp):"")+`<div id="tw-full">${pl().locked?`<h2 class="fullhead">The full proposal</h2>`:""}${h}</div>`+xpagesHtml();
   return h;
 }
 const typing=()=>{const a=document.activeElement;return !!(a&&a.dataset&&a.dataset.e)};
@@ -1475,6 +1482,37 @@ $("rail").addEventListener("click",ev=>{
 });
 document.addEventListener("click",ev=>{if(!ev.target.closest("[data-runall]"))return;const S=shutSet(),all=mods().every(s=>S.has(s.id));mods().forEach(s=>all?S.delete(s.id):S.add(s.id));keepShut();paint(true)});
 
+/* ---------- extra tabs on the client page: content.pages = [{id,title,kind:"text"|"link",body,url}] ----------
+   A text page is plain text with light marks: "# Heading", "## Smaller heading", "- bullet",
+   **bold**, [words](https://link). A link tab opens another page, such as a hand-built report. */
+const xpages=()=>((content&&content.pages)||[]).filter(g=>(g.title||"").trim()&&(g.kind==="link"?okUrl(g.url):(g.body||"").trim()));
+const okUrl=u=>/^(https:\/\/|\/)[^\s"'<>]+$/.test(String(u||"").trim());
+function mdLite(t){
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\(((?:https:\/\/|\/|mailto:)[^)\s]+)\)/g,'<a href="$2">$1</a>');
+  let out="",ul=[],para=[];const flush=()=>{if(ul.length){out+=`<ul>${ul.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`;ul=[]}if(para.length){out+=`<p>${para.map(inl).join("<br>")}</p>`;para=[]}};
+  String(t||"").split("\n").forEach(l=>{const s=l.trim();
+    if(!s)flush();else if(/^##\s+/.test(s)){flush();out+=`<h3>${inl(s.replace(/^##\s+/,""))}</h3>`}else if(/^#\s+/.test(s)){flush();out+=`<h2>${inl(s.replace(/^#\s+/,""))}</h2>`}
+    else if(/^[-•]\s+/.test(s)){if(para.length)flush();ul.push(s.replace(/^[-•]\s+/,""))}else{if(ul.length)flush();para.push(s)}});
+  flush();return out;
+}
+function xpagesHtml(){
+  const G=xpages(),T=G.filter(g=>g.kind!=="link"),L=G.filter(g=>g.kind==="link");
+  return T.map(g=>`<section class="xpage" id="tw-page-${esc(g.id)}" data-title="${esc(g.title.trim())}"><h1>${esc(g.title.trim())}</h1>${mdLite(g.body)}</section>`).join("")+(L.length?`<nav id="tw-links" aria-label="More pages">${L.map(g=>`<a href="${esc(g.url.trim())}">${esc(g.title.trim())}</a>`).join("")}</nav>`:"");
+}
+function pPages(){
+  const G=(content.pages||[]);
+  return `<div class="plf"><span class="lab">Extra tabs on the client page</span><p class="note">Any number. A text page takes plain text: "# Heading", "## Smaller heading", "- bullet", **bold**, [words](https://link). A link tab opens another page.</p>${G.map((g,i)=>`<div class="card"><label>Tab name<input type="text" data-pg="${i}.title" value="${esc(g.title||"")}"></label><label>Kind<select data-pgk="${i}"><option value="text"${g.kind!=="link"?" selected":""}>Text page</option><option value="link"${g.kind==="link"?" selected":""}>Link to another page</option></select></label>${g.kind==="link"?`<label>Address<input type="text" data-pg="${i}.url" value="${esc(g.url||"")}" placeholder="/proposals/... or https://..."></label>`:`<label>Text<textarea data-pg="${i}.body" style="min-height:140px" placeholder="Paste or write the page here">${esc(g.body||"")}</textarea></label>`}<div class="row"><button class="btn" data-pgact="up" data-i="${i}"${i?"":" disabled"}>↑</button><button class="btn" data-pgact="down" data-i="${i}"${i<G.length-1?"":" disabled"}>↓</button><button class="btn" data-pgact="del" data-i="${i}">Remove this tab</button></div></div>`).join("")}<button class="btn" data-pgact="add">+ Tab</button></div>`;
+}
+$("pbody").addEventListener("input",ev=>{const t=ev.target;if(!t.dataset.pg)return;const [i,f]=t.dataset.pg.split(".");if(!(content.pages||[])[+i])return;content.pages[+i][f]=t.value;saveContent();if(client())paint()});
+$("pbody").addEventListener("change",ev=>{const t=ev.target;if(t.dataset.pgk===undefined)return;const g=(content.pages||[])[+t.dataset.pgk];if(!g)return;hist();g.kind=t.value;saveContent();repaint()});
+$("pbody").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-pgact]");if(!b)return;const a=b.dataset.pgact,i=+b.dataset.i,G=content.pages=content.pages||[];hist();
+  if(a==="add")G.push({id:uid("pg"),title:"",kind:"text",body:""});
+  else if(a==="del"){if((G[i].body||"").trim()&&!confirm("Remove this tab and its text?"))return;G.splice(i,1)}
+  else{const j=i+(a==="up"?-1:1);if(j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]]}
+  saveContent();repaint();
+});
+
 /* ---------- the locked plan: cfg.plan = {locked, lockedAt, weeks[], cost{show,fixedLabel,fixed,fixedNote,retIntro,rets[{name,monthly,desc}]}, need, next} ---------- */
 const pl=()=>C.plan||{};
 const plc=()=>pl().cost||{};
@@ -1514,6 +1552,7 @@ function pPlan(){
   h+=`<div class="plf"><span class="lab">Cost</span><label class="chk"><input type="checkbox" data-plchk="cost.show" ${c.show?"checked":""}> Show costs on the client page</label><div class="card"><label>Name of the fixed part<input type="text" data-pl="cost.fixedLabel" value="${esc(c.fixedLabel||"")}" placeholder="Fixed build"></label><label>Fixed amount ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.fixed" value="${esc(c.fixed??"")}"></label><label>What it covers${ta("cost.fixedNote",c.fixedNote,"One point per line")}</label></div><label>About the retainers${ta("cost.retIntro",c.retIntro,"What a retainer is and how the options differ")}</label>${(c.rets||[]).map((r,i)=>`<div class="card"><label>Option name<input type="text" data-pl="cost.rets.${i}.name" value="${esc(r.name||"")}"></label><label>Monthly ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.rets.${i}.monthly" value="${esc(r.monthly??"")}"></label><label>What is included${ta(`cost.rets.${i}.desc`,r.desc,"One point per line")}</label><button class="btn" data-plact="delret" data-i="${i}">Remove this option</button></div>`).join("")}<button class="btn" data-plact="addret">+ Retainer option</button></div>`;
   h+=`<div class="plf"><span class="lab">What we need from you</span><p class="note">Steps where a client-visible property names the client are listed for you${needFromClient().length?` (${needFromClient().length} now)`:""}. Add anything else here.</p>${ta("need",p.need,"One per line","Anything else we need from the client")}</div>`;
   h+=`<div class="plf"><span class="lab">What happens next</span>${ta("next",p.next,"Start date, the first two weeks")}</div>`;
+  h+=pPages();
   h+=`<div class="plf"><span class="lab">Properties the client sees</span>${props().length?props().map(x=>`<label class="chk"><input type="checkbox" data-plprop="${esc(x.id)}" ${x.client?"checked":""}> ${esc(x.name)}</label>`).join(""):`<p class="note">No properties yet. Add one from Map work.</p>`}</div>`;
   h+=`<div class="plf"><span class="lab">Notes and questions from the client</span><div class="thr" id="thr">${thrHtml()}</div><textarea id="thrin" placeholder="Reply to the client" aria-label="Reply to the client"></textarea><div class="row"><button class="btn pri" data-plact="reply">Send reply</button><button class="btn" data-plact="thrload">Check for new</button></div><p class="note" id="throut">Replies show on the client page straight away. Nobody is emailed yet.</p></div>`;
   return h;
