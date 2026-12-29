@@ -197,6 +197,35 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   else showGate();
 
   /* ---------- the proposal ---------- */
+  // Anonymous usage log for the studio: opens, active reading time per section, coarse actions.
+  // No names, no emails, no note text, no ticked items. Add #notrack to the address to leave this browser out.
+  function usage(main){
+    var host=location.hostname,local=host==="localhost";if(!local&&host!=="thatworksco.com")return;
+    if(location.hash==="#notrack")localStorage.setItem("twc-notrack","1");
+    if(location.hash==="#track")localStorage.removeItem("twc-notrack");
+    if(localStorage.getItem("twc-notrack"))return;
+    var rid=function(){return Math.random().toString(36).slice(2,10)},v=localStorage.getItem("twc-visitor"),s=sessionStorage.getItem("twc-session"),fresh=false;
+    if(!v){v=rid();localStorage.setItem("twc-visitor",v)}
+    if(!s){s=rid();sessionStorage.setItem("twc-session",s);fresh=true}
+    var device=innerWidth<700?"phone":innerWidth<1100?"tablet":"desktop";
+    function send(ev,detail,sec){try{fetch(API+"/rest/v1/rpc/studio_track",{method:"POST",keepalive:true,headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p:{proposal:slug+(local?"-localtest":""),visitor:v,session:s,event:ev,page:"main",detail:detail?JSON.stringify(detail):"",seconds:sec||0,device:device,client_time:new Date().toISOString()}})}).catch(function(){})}catch(e){}}
+    if(fresh)send("returned");send("view");
+    var last=Date.now(),total=0,secs={};
+    ["scroll","mousemove","keydown","touchstart","click"].forEach(function(t){addEventListener(t,function(){last=Date.now()},{passive:true,capture:true})});
+    function cur(){var y=innerHeight*.4,L=main.querySelectorAll("section"),name="top";for(var i=0;i<L.length;i++){var r=L[i].getBoundingClientRect();if(r.height&&r.top<=y&&r.bottom>y){var h=L[i].querySelector("h2, h1");name=L[i].id||(h?h.textContent.trim().slice(0,40):"top")}}return name}
+    setInterval(function(){if(document.visibilityState!=="visible"||Date.now()-last>60000)return;total++;var k=cur();secs[k]=(secs[k]||0)+1},1000);
+    function flush(){if(total<2)return;send("time",secs,total);total=0;secs={}}
+    setInterval(flush,60000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush()});addEventListener("pagehide",flush);
+    var noted=false;
+    document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
+      var tab=t.closest(".cp-tabs button, .cp-tabs a");if(tab)return send("tab_opened",{tab:tab.textContent.trim().slice(0,40)});
+      var acc=t.closest(".yp-acc > summary");if(acc){var nm=acc.querySelector(".t b");return send(acc.parentNode.open?"section_closed":"section_opened",{section:nm?nm.textContent.trim().slice(0,40):""})}
+      if(t.closest(".pick"))return send("plan_changed");
+      if(t.closest(".cp-cta"))return send("send_button");
+    },true);
+    document.addEventListener("change",function(e){var t=e.target;if(!t.closest)return;if(t.closest(".yp-ck"))send("need_ticked");else if(t.name==="tw-ret")send("retainer_chosen")},true);
+    document.addEventListener("input",function(e){if(!noted&&e.target.tagName==="TEXTAREA"){noted=true;send("note_started")}},true);
+  }
   function render(html){
     var d=new DOMParser().parseFromString(html,"text/html"),src=d.querySelector("main.doc")||d.body;
     document.title=d.title||"Proposal";
@@ -209,6 +238,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var planEl=main.querySelector("#tw-plan"),full=main.querySelector("#tw-full");
     if(full&&(planEl||main.querySelector(".xpage")||main.querySelector("#tw-links")))locked(main,wrap,planEl,full);else interact(main,wrap);
     scrollTo(0,0);
+    try{usage(main)}catch(e){}
   }
 
   /* ---------- a locked plan: "Your plan" first, the full proposal as a second tab ---------- */

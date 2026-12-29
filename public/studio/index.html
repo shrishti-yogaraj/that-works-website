@@ -481,6 +481,18 @@ body.present #stickies{display:none}
 .planpage .ret .md{font-size:.95rem;margin-top:8px}
 .planpage .ret:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 
+
+.use{display:flex;flex-direction:column;gap:14px;margin:6px 0 10px}
+.usum{font-size:.95rem}
+.ubars{display:flex;flex-direction:column;gap:6px}
+.ubars{gap:10px}
+.ubars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:.86rem}
+.ubars i{grid-column:1/-1;height:8px;border-radius:4px;background:#c4b5fd;display:block}
+.ubars em{font-style:normal;color:var(--muted);text-align:right}
+.ulog{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 14px;font-size:.9rem}
+.ulog div{padding:8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column}
+.ulog div:first-child{border-top:0}
+.ulog small{color:var(--muted)}
 /* ===== Your plan (locked). Built from the same type and palette as the proposal, with one accent per module. ===== */
 .yp{display:flex;flex-direction:column;gap:96px;--sand:#e8d9c4;--char:#12100f}
 .yp h1{font-size:clamp(3.4rem,9vw,6.5rem);letter-spacing:-.045em;line-height:.9;font-weight:700}
@@ -1775,8 +1787,36 @@ function pPlan(){
   h+=`<div class="plf"><span class="lab">What happens next</span>${ta("next",p.next,"Start date, the first two weeks")}</div>`;
   h+=pPages();
   h+=`<div class="plf"><span class="lab">Properties the client sees</span>${props().length?props().map(x=>`<label class="chk"><input type="checkbox" data-plprop="${esc(x.id)}" ${x.client?"checked":""}> ${esc(x.name)}</label>`).join(""):`<p class="note">No properties yet. Add one from Map work.</p>`}</div>`;
+  h+=`<div class="plf"><span class="lab">Usage log</span><div class="use" id="use">${useHtml()}</div><div class="row"><button class="btn" data-plact="useload">Refresh</button><span class="note">Anonymous: no names. Your own visits count too. Open the client page once with #notrack at the end of the address to leave this browser out.</span></div></div>`;
   h+=`<div class="plf"><span class="lab">Notes and questions from the client</span><div class="thr" id="thr">${thrHtml()}</div><textarea id="thrin" placeholder="Reply to the client" aria-label="Reply to the client"></textarea><div class="row"><button class="btn pri" data-plact="reply">Send reply</button><button class="btn" data-plact="thrload">Check for new</button></div><p class="note" id="throut">Replies show on the client page straight away. Nobody is emailed yet.</p></div>`;
   return h;
+}
+// Usage log: anonymous events from the client pages of this proposal (hand-built or published from here).
+let USE={pid:null,rows:null,err:""};
+const USEC={"tw-plan":"Top of Your plan","pp-weeks":"How the work runs","pp-cost":"The price","pp-agreed":"What it covers","pp-need":"What we need","pp-x":"Handover","pp-w0":"Tools","pp-ret":"Retainers","pp-go":"Ready to start","pp-thread":"Notes and questions","top":"Top of page","tw-full":"Full proposal","send-back":"Send it back"};
+const USEP={main:"Main page",modules:"Marketing modules",audit:"Website audit","ai-search":"AI search report"};
+const USEE={view:"Opened",password_entered:"Entered the password",returned:"Came back",send_button:"Pressed send",copy_button:"Copied their summary",review_button:"Reviewed their picks",pdf_download:"Downloaded the PDF",plan_changed:"Changed their module picks",failure_point_toggled:"Ticked a problem they recognise",note_started:"Started writing a note",diagram_jump:"Jumped from the flow map",section_opened:"Opened",section_closed:"Closed",need_ticked:"Ticked something we need",retainer_chosen:"Chose a retainer",tab_opened:"Opened tab"};
+const useDur=s=>s<60?s+" sec":Math.floor(s/60)+" min"+(s%60?" "+(s%60)+" sec":"");
+function useHtml(){
+  if(USE.pid!==pid){USE={pid,rows:null,err:""};useLoad()}
+  if(USE.err)return `<p class="note">${esc(USE.err)}</p>`;
+  if(!USE.rows)return `<p class="note">Loading…</p>`;
+  const R=USE.rows;if(!R.length)return `<p class="note">No visits recorded yet.</p>`;
+  const vis=[...new Set(R.slice().reverse().map(r=>r.visitor))],vn=v=>"Visitor "+(vis.indexOf(v)+1),sess=new Set(R.map(r=>r.visitor+"/"+r.session)).size;
+  const T=R.filter(r=>r.event==="time"),tot=T.reduce((a,r)=>a+(r.seconds||0),0),by={};
+  T.forEach(r=>{let d={};try{d=JSON.parse(r.detail||"{}")}catch(e){}Object.keys(d).forEach(k=>{const md=mods().find(s=>"m-"+s.id===k||"sec-"+s.id===k),n=(USEP[r.page]||r.page||"")+": "+(USEC[k]||(md?md.name:k));by[n]=(by[n]||0)+d[k]})});
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=top.length?top[0][1]:1,dt=x=>new Date(x).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  const line=r=>{let d={};try{d=JSON.parse(r.detail||"{}")}catch(e){}const x=d.section||d.tab||(d.to?USEC[d.to]||d.to:"");return (USEE[r.event]||r.event)+(r.event==="view"?" "+(USEP[r.page]||r.page||"the page"):x?" "+x:"")};
+  return `<p class="usum"><b>${sess}</b> visit${sess===1?"":"s"} from <b>${vis.length}</b> device${vis.length===1?"":"s"} · <b>${esc(useDur(tot))}</b> of active reading · last seen <b>${esc(dt(R[0].at))}</b></p>`
+    +(top.length?`<div class="ubars">${top.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${Math.max(4,Math.round(v/mx*100))}%"></i><em>${esc(useDur(v))}</em></div>`).join("")}</div>`:"")
+    +`<div class="ulog">${R.filter(r=>r.event!=="time").slice(0,60).map(r=>`<div><small>${esc(dt(r.at))} · ${esc(vn(r.visitor))}${r.device?" · "+esc(r.device):""}</small>${esc(line(r))}</div>`).join("")}</div>`;
+}
+async function useLoad(){
+  const sb=Store.client&&Store.client(),at=pid;if(!sb){USE.rows=[];return}
+  const pg=await sb.from("studio_client_pages").select("slug").eq("pid",at).maybeSingle();
+  const names=[at];if(pg.data&&pg.data.slug&&pg.data.slug!==at)names.push(pg.data.slug);
+  const r=await sb.from("studio_client_events").select("proposal,visitor,session,event,page,detail,seconds,device,at").in("proposal",names).order("at",{ascending:false}).limit(2000);
+  if(at!==pid)return;USE.rows=r.data||[];USE.err=r.error?"Couldn't load the usage log.":"";const el=$("use");if(el)el.innerHTML=useHtml();
 }
 let THR={pid:null,items:null,err:""};
 function thrHtml(){
@@ -1824,6 +1864,7 @@ $("pbody").addEventListener("click",ev=>{
   else if(a==="delsec"){C.plan={...pl(),sections:(pl().sections||[]).filter((_,i)=>i!==+b.dataset.i)};setCfg();paintPanel(true)}
   else if(a==="reply")thrReply();
   else if(a==="thrload"){THR.items=null;thrLoad()}
+  else if(a==="useload"){USE.rows=null;const u=$("use");if(u)u.innerHTML=`<p class="note">Loading…</p>`;useLoad()}
 });
 
 /* ---------- flow map fields ---------- */
