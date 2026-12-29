@@ -938,7 +938,7 @@ function pMap(){
   if(m.by==="tag")h+=`<div><label for="mapt">Which tag</label><select id="mapt"><option value="all">All tags</option>${C.tags.map(t=>`<option value="${esc(t.id)}"${m.tag===t.id?" selected":""}>${esc(t.name)}</option>`).join("")}</select></div>`;
   if(m.by==="who")h+=`<div><label for="mapt">Which part of the key</label><select id="mapt"><option value="all">All of it</option>${WHO.map(w=>`<option value="${w[0]}"${m.tag===w[0]?" selected":""}>${esc(w[1])}</option>`).join("")}</select></div>`;
   if(m.by==="activity")h+=`<div><label for="mapt">Which icon</label><select id="mapt"><option value="all">All icons</option>${Object.keys(ICONS).map(k=>`<option value="${k}"${m.tag===k?" selected":""}>${esc(iconLabel(k))}</option>`).join("")}</select></div>`;
-  if(anyScope()&&m.by!=="scope")h+=`<label class="chk"><input type="checkbox" id="scopeonly" ${m.scopeOnly?"checked":""}> Only modules in scope</label>`;
+  if(anyScope()&&m.by!=="scope")h+=`<label class="chk"><input type="checkbox" id="scopeonly" ${m.scopeOnly?"checked":""}> Only picked modules</label>`;
   const G=groupsFor(m),n=G.reduce((s,g)=>s+g.list.length,0);
   if(m.by==="keyword"&&!(m.q||"").trim())return h+`<p class="empty">Type a word to find every step, passage, note and tag that mentions it, grouped by module.</p>`;
   if(!n)return h+`<p class="empty">${m.by==="tag"&&!C.tags.length?"No tags yet. Select some words on the page and tag them.":m.by==="activity"?"No icons placed yet. Select an item or passage and add one.":"Nothing found."}</p>`;
@@ -1239,7 +1239,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="mapt"){ui.map.tag=t.value;keepUi();if(ui.map.by==="who"&&t.value!=="all"&&!client()&&!ui.edit){ui.mapView=true;paint(true);scrollTo(0,0)}else if(ui.mapView)paint(true);paintPanel(true);return}
-  if(t.id==="scopeonly"){ui.map.scopeOnly=t.checked;keepUi();paintPanel(true);return}
+  if(t.id==="scopeonly"||t.id==="mvscope"){ui.map.scopeOnly=t.checked;keepUi();paintPanel(true);if(ui.mapView)paint(true);return}
   if(t.id==="pricing"){ui.pricing=t.checked;keepUi();paint();return}
   if(t.id==="showmarks"){ui.showMarks=t.checked;keepUi();paint();return}
   if(t.id==="pstatus"){content.meta=content.meta||{};content.meta.status=t.value;saveContent();if(t.value==="Won")freeze(pid,"Marked Won");return}
@@ -1373,7 +1373,7 @@ function renderMapView(){
   const title=cur?cur.label:m.by==="keyword"?((m.q||"").trim()?`“${m.q.trim()}”`:"Type a word to pull things up"):(BY.find(b=>b[0]===m.by)||["","Map"])[1];
   let h=`<div class="mv">${ownerList()}<div><button class="btn" data-mv="back">← Back to the proposal</button></div>`;
   h+=`<div><h1>${cur&&cur.c?`<i class="dot" style="--c:${esc(cur.c)}"></i>`:cur&&cur.icon?svg(cur.icon):""}${esc(title)}</h1><p class="note" style="margin-top:8px">${L.length} item${L.length===1?"":"s"} across ${G.length} module${G.length===1?"":"s"}.${notes?" Add a property to fill one in for each step. It then shows under that step in the proposal. Only you see these: they never reach the client page.":""}</p></div>`;
-  h+=`<div class="mvbar"><span class="lab">Pull up</span>${K.map(k=>`<button class="tg" style="--t:${esc(k.c||"var(--ink)")}" data-mv="key" data-by="${k.by}" data-v="${esc(k.v)}" aria-pressed="${k===cur}">${k.icon?svg(k.icon):""}${esc(k.label)}</button>`).join("")}<input type="text" id="mvq" value="${esc(m.by==="keyword"?m.q:"")}" placeholder="or type a word, e.g. CRM" aria-label="Pull up by a word"></div>`;
+  h+=`<div class="mvbar"><span class="lab">Pull up</span>${K.map(k=>`<button class="tg" style="--t:${esc(k.c||"var(--ink)")}" data-mv="key" data-by="${k.by}" data-v="${esc(k.v)}" aria-pressed="${k===cur}">${k.icon?svg(k.icon):""}${esc(k.label)}</button>`).join("")}<input type="text" id="mvq" value="${esc(m.by==="keyword"?m.q:"")}" placeholder="or type a word, e.g. CRM" aria-label="Pull up by a word">${anyScope()?`<label class="chk" style="margin:0 0 0 8px"><input type="checkbox" id="mvscope" ${m.scopeOnly?"checked":""}> Only picked modules</label>`:""}</div>`;
   if(notes)h+=`<div class="mvbar"><span class="lab">Properties</span>${props().map(p=>`<span class="mvchip">${esc(p.name)}<button data-mv="delprop" data-id="${esc(p.id)}" title="Remove this property" aria-label="Remove the property ${esc(p.name)}">✕</button></span>`).join("")}<input type="text" id="mvnew" placeholder="New property, e.g. Tool" aria-label="Name of a new property"><button class="btn" data-mv="addprop">+ Add a property</button></div>`;
   if(!L.length)h+=`<p class="empty">Nothing here yet.</p>`;
   G.forEach(g=>{
