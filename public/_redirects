@@ -1,3 +1,7 @@
+# The proposal studio moved to HQ, where it is the prospects workspace.
+/studio      https://hq.thatworksco.com/prospects/  301!
+/studio/*    https://hq.thatworksco.com/prospects/  301!
+
 # Client proposal pages published from the proposal studio: /proposals/{address}.
 # Pages that exist as files (such as /proposals/psyft/) are served as they are,
 # because these rules never override a real file. The site's own React pages

@@ -17,7 +17,6 @@
 -->
 <style id="gate-css">
 :root{--bg:#f4f6f5;--surface:#fff;--ink:#14211f;--muted:#5a6b68;--line:#d9e0de;--accent:#e2572b}
-@media (prefers-color-scheme: dark){:root{--bg:#0f1716;--surface:#172221;--ink:#e9f0ee;--muted:#9bb0ac;--line:#2a3937;--accent:#ff7a4d;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.5}
 #gate{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
@@ -149,7 +148,6 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .yp-close input,.yp-close textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
 .yp-close textarea{min-height:110px}
 .yp-close .cp-cta{align-self:flex-start;border-radius:999px;padding:12px 22px;background:#12100f;color:#f0e6d3}
-@media (prefers-color-scheme:dark){.yp-close .cp-cta{background:#e8d9c4;color:#12100f}}
 </style>
 </head>
 <body>
@@ -198,11 +196,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
   /* ---------- the proposal ---------- */
   // Anonymous usage log for the studio: opens, active reading time per section, coarse actions.
-  // No names, no emails, no note text, no ticked items. Add #notrack to the address to leave this browser out.
+  // No names, no emails, no note text, no ticked items. Browsers signed in to HQ are left out. Add #notrack to the address to leave any other browser out.
   function usage(main){
     var host=location.hostname,local=host==="localhost";if(!local&&host!=="thatworksco.com")return;
     if(location.hash==="#notrack")localStorage.setItem("twc-notrack","1");
     if(location.hash==="#track")localStorage.removeItem("twc-notrack");
+    // A browser signed in to HQ is the team, not a visitor. Tell HQ which visitor id this browser had, so its log can leave it out.
+    if(/(?:^|; )twc_team=1/.test(document.cookie)){var tv=localStorage.getItem("twc-visitor");if(tv){var tm=(document.cookie.match(/(?:^|; )twc_vid=([^;]*)/)||["",""])[1].split(".").filter(Boolean);if(tm.indexOf(tv)<0){tm.push(tv);document.cookie="twc_vid="+tm.slice(-20).join(".")+";path=/;max-age=31536000;SameSite=Lax"+(local?"":";domain=.thatworksco.com;Secure")}}return}
     if(localStorage.getItem("twc-notrack"))return;
     var rid=function(){return Math.random().toString(36).slice(2,10)},v=localStorage.getItem("twc-visitor"),s=sessionStorage.getItem("twc-session"),fresh=false;
     if(!v){v=rid();localStorage.setItem("twc-visitor",v)}
