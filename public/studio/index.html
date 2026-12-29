@@ -814,8 +814,8 @@ function keyBar(cl){
   let h=ITEMS.some(it=>it.kind==="step")?WHO.map(w=>k("who",w[0],`<i class="dot" style="--c:${w[2]}"></i>${esc(w[1])}`)).join(""):"";
   if(cl||!hid("tags"))h+=C.tags.filter(t=>used.has(t.id)&&(!cl||C.show[t.id])).map(t=>k("tag",t.id,`<i class="dot" style="--c:${esc(t.color)}"></i>${esc(t.name)}`)).join("");
   h+=Object.keys(ICONS).filter(x=>icons.has(x)).map(x=>k("activity",x,`${svg(x)}${esc(iconLabel(x))}`)).join("");
-  if(h&&!cl&&mods().some(s=>(s.steps||[]).length))h+=`<button class="k runall" data-runall>${mods().every(s=>shutSet().has(s.id))?"Expand all steps":"Collapse all steps"}</button>`;
-  return h?`<div class="key" aria-label="Key">${cl?"":`<span class="keyhint">Map by</span>`}${h}</div>`:"";
+  if(h&&!cl&&mods().some(s=>(s.steps||[]).length))h+=`<button class="k runall" data-runall>${mods().every(s=>shutSet().has(s.id))?"Expand":"Collapse"}</button>`;
+  return h?`<div class="key" aria-label="Key">${h}</div>`:"";
 }
 function renderDoc(cl,exp){
   if(!content)return"";
@@ -1319,7 +1319,7 @@ async function exportClient(){
 let SH=null;
 function shutSet(){if(!SH||SH.pid!==pid){let a=[];try{a=JSON.parse(localStorage.getItem("studio-shut:"+pid)||"[]")}catch(e){}SH={pid,set:new Set(a)}}return SH.set}
 const keepShut=()=>{try{localStorage.setItem("studio-shut:"+pid,JSON.stringify([...shutSet()]))}catch(e){}};
-$("doc").addEventListener("toggle",ev=>{const d=ev.target;if(!d.dataset||!d.dataset.run||client())return;const S=shutSet();if(d.open===!S.has(d.dataset.run))return;d.open?S.delete(d.dataset.run):S.add(d.dataset.run);keepShut();const b=document.querySelector("[data-runall]");if(b)b.textContent=mods().every(s=>S.has(s.id))?"Expand all steps":"Collapse all steps"},true);
+$("doc").addEventListener("toggle",ev=>{const d=ev.target;if(!d.dataset||!d.dataset.run||client())return;const S=shutSet();if(d.open===!S.has(d.dataset.run))return;d.open?S.delete(d.dataset.run):S.add(d.dataset.run);keepShut();const b=document.querySelector("[data-runall]");if(b)b.textContent=mods().every(s=>S.has(s.id))?"Expand":"Collapse"},true);
 
 let FO=null;
 function failOpen(){if(!FO||FO.pid!==pid){let a=[];try{a=JSON.parse(localStorage.getItem("studio-failopen:"+pid)||"[]")}catch(e){}FO={pid,set:new Set(a)}}return FO.set}
