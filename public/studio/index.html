@@ -394,6 +394,10 @@ body.present #stickies{display:none}
 .sticky textarea{border:0;background:transparent;color:inherit;font:inherit;font-size:.95rem;line-height:1.4;padding:8px 10px;resize:both;min-width:160px;min-height:70px;width:240px;height:150px;max-width:90vw;max-height:80vh;outline:none;display:block}
 .sticky.min{width:240px!important}
 .sticky.min textarea{display:none}
+.key .keyhint{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.key button.k{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--bg)}
+.key button.k:hover{border-color:var(--ink)}
+.key button.runall{border:0;background:none}
 </style>
 </head>
 <body class="work athome">
@@ -811,7 +815,7 @@ function keyBar(cl){
   if(cl||!hid("tags"))h+=C.tags.filter(t=>used.has(t.id)&&(!cl||C.show[t.id])).map(t=>k("tag",t.id,`<i class="dot" style="--c:${esc(t.color)}"></i>${esc(t.name)}`)).join("");
   h+=Object.keys(ICONS).filter(x=>icons.has(x)).map(x=>k("activity",x,`${svg(x)}${esc(iconLabel(x))}`)).join("");
   if(h&&!cl&&mods().some(s=>(s.steps||[]).length))h+=`<button class="k runall" data-runall>${mods().every(s=>shutSet().has(s.id))?"Expand all steps":"Collapse all steps"}</button>`;
-  return h?`<div class="key" aria-label="Key">${h}</div>`:"";
+  return h?`<div class="key" aria-label="Key">${cl?"":`<span class="keyhint">Map by</span>`}${h}</div>`:"";
 }
 function renderDoc(cl,exp){
   if(!content)return"";
@@ -928,7 +932,7 @@ function entHTML(e){
 const ownerList=()=>`<datalist id="owners">${ownerNames().map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
 function pMap(){
   const m=ui.map;
-  let h=ownerList()+`<div><span class="lab">Map out work by</span><div class="seg">${BY.filter(b=>!(b[0]==="tag"&&hid("tags"))&&!(b[0]==="owner"&&hid("notes"))).map(b=>`<button data-by="${b[0]}" aria-pressed="${m.by===b[0]}">${b[1]}</button>`).join("")}</div></div>`;
+  let h=ownerList()+`<div><span class="lab">Map by the key</span><div class="row">${WHO.map(w=>`<button class="tg" style="--t:${w[2]}" data-map="who" data-v="${w[0]}" aria-pressed="${!!ui.mapView&&m.by==="who"&&m.tag===w[0]}"><i class="dot" style="--c:${ui.mapView&&m.by==="who"&&m.tag===w[0]?"var(--surface)":w[2]}"></i>${esc(w[1])}</button>`).join("")}</div><p class="note" style="margin-top:6px">Pick one and the page shows only those steps, across every module. You can add your own properties there.</p></div><div><span class="lab">Or map out work by</span><div class="seg">${BY.filter(b=>!(b[0]==="tag"&&hid("tags"))&&!(b[0]==="owner"&&hid("notes"))).map(b=>`<button data-by="${b[0]}" aria-pressed="${m.by===b[0]}">${b[1]}</button>`).join("")}</div></div>`;
   if(m.by==="keyword")h+=`<div><label for="mapq">Keyword, tag name or phrase</label><input type="text" id="mapq" value="${esc(m.q)}" placeholder="e.g. CRM, report, a tag name"></div>`;
   if(m.by==="tag")h+=`<div><label for="mapt">Which tag</label><select id="mapt"><option value="all">All tags</option>${C.tags.map(t=>`<option value="${esc(t.id)}"${m.tag===t.id?" selected":""}>${esc(t.name)}</option>`).join("")}</select></div>`;
   if(m.by==="who")h+=`<div><label for="mapt">Show</label><select id="mapt"><option value="all">Everyone</option>${WHO.map(w=>`<option value="${w[0]}"${m.tag===w[0]?" selected":""}>${esc(w[1])}</option>`).join("")}</select></div>`;
