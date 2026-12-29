@@ -586,7 +586,7 @@ body.present #stickies{display:none}
 .yp-lanes thead th{text-transform:none;letter-spacing:0;color:var(--ink);background:none;border:0}
 @media (max-width:720px){.yp-acc>summary{align-items:start}}
 /* round 2 */
-.yp-acc .n{background:transparent;border:5px solid var(--mc);color:var(--ink);font-size:1.25rem}
+.yp-acc .n{background:transparent;border:0;color:var(--mc);font-size:2.9rem;line-height:1}
 .yp-acc .t span{max-width:none}
 .yp-steps li::before{background:var(--surface);border:3px solid var(--mc);color:var(--ink);box-sizing:border-box}
 .yp-sec>.yp-sub{margin-top:-12px}
@@ -1747,14 +1747,14 @@ function planHtml(exp){
   let h=`<section id="tw-plan" class="yp"><header class="yp-hero">${m.forLine?`<p class="yp-for">${esc(m.forLine)}</p>`:""}<h1>Your plan</h1><p class="yp-lede">${P.length===1?"One module":esc((NUMW[P.length]||String(P.length)).replace(/^./,x=>x.toUpperCase()))+" modules"} to start with, in this order${when?", as agreed on "+esc(when):""}.</p>
 <ol class="yp-picks">${P.map((s,i)=>`<li style="--mc:${mc(i)}"><span class="n" aria-hidden="true">${i+1}</span><div><h2>${esc(s.name||"Untitled")}</h2><p>${esc((why[s.id]||"").trim()||s.headline||"")}</p></div></li>`).join("")}</ol>${later.length?`<p class="yp-later">${esc((p.laterNote||"").trim()||"The other modules wait until these are running.")}</p>`:""}</header>`;
   if(W.some(w=>w.length))h+=`<section class="yp-sec" id="pp-weeks"><h2>How the work runs</h2><p class="yp-sub">The fixed build runs for ${esc(NUMW[W.length]||W.length)} week${W.length===1?"":"s"}.</p>${weekGrid(W,P)}</section>`;
+  const R=c.show?(c.rets||[]).filter(r=>(r.name||"").trim()||num(r.monthly)):[],fx=c.show?num(c.fixed):0;
+  if(fx)h+=`<section class="yp-sec" id="pp-cost"><h2>The price</h2><div class="yp-price">${(c.fixedLabel||"").trim()?`<p>${esc(c.fixedLabel.trim())}</p>`:""}<p class="big"><b>${inr(c.fixed)}</b> ${sfx(c.fixedSuffix,"one time")}</p></div>${(c.fixedNote||"").trim()?`<div class="yp-md">${mdLite(c.fixedNote)}</div>`:""}</section>`;
   h+=`<section class="yp-sec" id="pp-agreed"><h2>${c.show&&num(c.fixed)?`What ${inr(c.fixed)} covers`:"What each one covers"}</h2><div class="yp-accs">${P.map((s,i)=>{const cv=coverHtml(cov[s.id]),st=s.steps||[],anyP=st.some(x=>BYID[x.id]&&clientProps(BYID[x.id]).length),n=cv.html?(cv.html.match(/<li>/g)||[]).length:st.length;
     const steps=st.length?`<ol class="yp-steps who">${st.map(x=>{const it=BYID[x.id];return `<li class="${whoOf(it)||""}"><b>${esc(x.name||"")}</b><span>${esc(x.detail||"")}${it?cp(it):""}</span></li>`}).join("")}</ol>`:"";
     return `<details class="yp-acc" style="--mc:${mc(i)}"><summary><span class="n" aria-hidden="true">★</span><span class="t"><b>${esc(s.name||"Untitled")}</b><span>${esc(cv.lead||s.headline||"")}</span></span><span class="c">${n} ${cv.html?"thing":"step"}${n===1?"":"s"}</span><i class="x" aria-hidden="true"></i></summary><div class="yp-body">${cv.html||steps}${cv.html&&anyP?`<details class="yp-who"><summary>Who does what, step by step</summary>${steps}</details>`:""}</div></details>`}).join("")}</div></section>`;
   const need=needFromClient(),nd=(p.need||"").trim();
   if(nd)h+=`<section class="yp-sec" id="pp-need"><h2>${esc((p.needTitle||"").trim()||"What we need from you")}</h2>${needHtml(nd)}</section>`;
   else if(need.length)h+=`<section class="yp-sec" id="pp-need"><h2>What we need from you</h2><div class="yp-cards checks"><article class="yp-card"><div class="yp-md"><ul>${need.map(n=>`<li><b>${esc(n.step)}</b> (${esc(n.mod)}): ${esc(n.v)}</li>`).join("")}</ul></div></article></div></section>`;
-  const R=c.show?(c.rets||[]).filter(r=>(r.name||"").trim()||num(r.monthly)):[],fx=c.show?num(c.fixed):0;
-  if(fx)h+=`<section class="yp-sec" id="pp-cost"><h2>The price</h2><div class="yp-price">${(c.fixedLabel||"").trim()?`<p>${esc(c.fixedLabel.trim())}</p>`:""}<p class="big"><b>${inr(c.fixed)}</b> ${sfx(c.fixedSuffix,"one time")}</p></div>${(c.fixedNote||"").trim()?`<div class="yp-md">${mdLite(c.fixedNote)}</div>`:""}</section>`;
   const X=(p.sections||[]).filter(s=>(s.title||"").trim()&&(s.body||"").trim());
   if(X.length){const small=X.filter(s=>!/^\|/m.test(s.body)),wide=X.filter(s=>/^\|/m.test(s.body));
     if(small.length)h+=`<section class="yp-sec" id="pp-x"><div class="yp-pair">${small.map((s,i)=>`<article class="${/^not\b/i.test(s.title.trim())?"no":"yes"}" style="--mc:${PCOL[(i+1)%PCOL.length]}"><h3>${esc(s.title.trim())}</h3><div class="yp-md">${mdLite(s.body)}</div></article>`).join("")}</div></section>`;
