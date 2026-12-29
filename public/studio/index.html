@@ -399,6 +399,49 @@ body.present #stickies{display:none}
 .key button.k:hover{border-color:var(--ink)}
 .key button.runall{border:0;background:none}
 .mvr.solo{grid-template-columns:minmax(0,1fr)}
+
+/* The locked plan: what the client sees first once you lock the modules in. */
+.planpage{display:flex;flex-direction:column;gap:44px}
+.planpage .pp{display:flex;flex-direction:column;gap:14px}
+.planpage .pp>h2{padding-top:22px;border-top:2px solid var(--ink)}
+.planpage .ppm{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.planpage .ppm h3{font-size:1.3rem;display:flex;gap:10px;align-items:baseline}
+.planpage .ppm h3 .rank{font-family:var(--display);color:var(--accent)}
+.planpage .ppm>p{max-width:65ch}
+.planpage .steps{margin-top:4px}
+.planpage ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:70ch}
+.planpage .weeks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.planpage .weeks>li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.planpage .weeks b{font-family:var(--display);color:var(--accent)}
+.planpage .weeks ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.planpage .cost{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.planpage .cost .amt{font-family:var(--display);font-size:1.7rem;font-weight:700}
+.planpage .cost .amt small{font-family:var(--body);font-size:.9rem;font-weight:500;color:var(--muted)}
+.planpage .rets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.planpage .ret{cursor:pointer;position:relative}
+.planpage .ret input{position:absolute;top:16px;right:16px;width:20px;height:20px;accent-color:var(--accent)}
+.planpage .ret:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.planpage .ret b{font-size:1.05rem;padding-right:30px}
+.planpage .ret ul{margin:6px 0 0;padding-left:18px;font-size:.95rem;display:flex;flex-direction:column;gap:4px}
+.planpage .pl{font-size:.85rem;color:var(--muted)}
+.planpage .steps li .pl{grid-column:2;display:flex;flex-wrap:wrap;margin-top:2px}
+.fullhead{margin:56px 0 24px;padding-top:22px;border-top:2px solid var(--ink)}
+@media (max-width:640px){.planpage .weeks>li{grid-template-columns:minmax(0,1fr)}.planpage .steps li .pl{grid-column:1}}
+/* Plan tab in the studio panel */
+.plf{display:flex;flex-direction:column;gap:8px}
+.plf .card{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.plf textarea{min-height:64px}
+.plstat{border-radius:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);font-size:.92rem}
+.plstat.on{border-color:var(--sys);box-shadow:inset 0 0 0 1px var(--sys)}
+.thr{display:flex;flex-direction:column;gap:8px}
+.thr .m{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.92rem;white-space:pre-wrap;background:var(--bg)}
+.thr .m.team{background:var(--surface);margin-left:18px}
+.thr .m.accept{border-color:var(--sys)}
+.thr .m small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:2px}
+.mvchip .vis{font-size:.75rem;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted)}
+.mvchip .vis[aria-pressed=true]{background:var(--sys);border-color:var(--sys);color:#fff}
+.planpage .key{position:static;margin:0}
+.pl i{text-transform:capitalize}
 </style>
 </head>
 <body class="work athome">
@@ -425,6 +468,7 @@ body.present #stickies{display:none}
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="map" aria-selected="true">Map work</button>
       <button role="tab" data-tab="item" aria-selected="false">Selected</button>
+      <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
       <button role="tab" data-tab="price" aria-selected="false">Pricing</button>
       <button role="tab" data-tab="key" aria-selected="false">Settings</button>
       <button id="pmin" class="pmin" aria-label="Show or hide this panel" title="Show or hide this panel"></button>
@@ -877,6 +921,7 @@ function renderDoc(cl,exp){
   if(!S.length&&!e&&!cl)h+=`<p class="empty">This proposal has no modules yet. Press "Edit content" to add some.</p>`;
   if(sp&&!e)h+=totals(cl);
   if(cl){const L=links();if(L.length)h+=`<footer class="more">More from That Works Co: ${L.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join(" · ")}</footer>`}
+  if(cl&&pl().locked)return planHtml(exp)+`<div id="tw-full"><h2 class="fullhead">The full proposal</h2>${h}</div>`;
   return h;
 }
 const typing=()=>{const a=document.activeElement;return !!(a&&a.dataset&&a.dataset.e)};
@@ -1024,7 +1069,7 @@ function paintPanel(force){
   if(ui.tab==="price"&&hid("prices"))ui.tab="map";
   document.querySelectorAll(".tabs button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.tab===ui.tab);b.hidden=b.dataset.tab==="price"&&hid("prices")});
   $("panel").hidden=hid("panel");
-  const f={item:pItem,map:pMap,price:pPrice,key:pKey}[ui.tab]||pMap;
+  const f={item:pItem,map:pMap,price:pPrice,key:pKey,plan:pPlan}[ui.tab]||pMap;
   $("pbody").innerHTML=f();
 }
 const repaint=()=>{paint();paintPanel(true)};
@@ -1372,9 +1417,9 @@ function renderMapView(){
   const order=["_top",...(content.sections||[]).map(s=>s.id)],G=order.map(sid=>({sid,list:L.filter(e=>e.it.sec.id===sid)})).filter(g=>g.list.length);
   const title=cur?cur.label:m.by==="keyword"?((m.q||"").trim()?`“${m.q.trim()}”`:"Type a word to pull things up"):(BY.find(b=>b[0]===m.by)||["","Map"])[1];
   let h=`<div class="mv">${ownerList()}<div><button class="btn" data-mv="back">← Back to the proposal</button></div>`;
-  h+=`<div><h1>${cur&&cur.c?`<i class="dot" style="--c:${esc(cur.c)}"></i>`:cur&&cur.icon?svg(cur.icon):""}${esc(title)}</h1><p class="note" style="margin-top:8px">${L.length} item${L.length===1?"":"s"} across ${G.length} module${G.length===1?"":"s"}.${notes?" Add a property to fill one in for each step. It then shows under that step in the proposal. Only you see these: they never reach the client page.":""}</p></div>`;
+  h+=`<div><h1>${cur&&cur.c?`<i class="dot" style="--c:${esc(cur.c)}"></i>`:cur&&cur.icon?svg(cur.icon):""}${esc(title)}</h1><p class="note" style="margin-top:8px">${L.length} item${L.length===1?"":"s"} across ${G.length} module${G.length===1?"":"s"}.${notes?" Add a property to fill one in for each step. It then shows under that step in the proposal. Each one is private until you switch it to Client sees. Those show on the locked plan.":""}</p></div>`;
   h+=`<div class="mvbar"><span class="lab">Pull up</span>${K.map(k=>`<button class="tg" style="--t:${esc(k.c||"var(--ink)")}" data-mv="key" data-by="${k.by}" data-v="${esc(k.v)}" aria-pressed="${k===cur}">${k.icon?svg(k.icon):""}${esc(k.label)}</button>`).join("")}<input type="text" id="mvq" value="${esc(m.by==="keyword"?m.q:"")}" placeholder="or type a word, e.g. CRM" aria-label="Pull up by a word">${anyScope()?`<label class="chk" style="margin:0 0 0 8px"><input type="checkbox" id="mvscope" ${m.scopeOnly?"checked":""}> Only picked modules</label>`:""}</div>`;
-  if(notes)h+=`<div class="mvbar"><span class="lab">Properties</span>${props().map(p=>`<span class="mvchip">${esc(p.name)}<button data-mv="delprop" data-id="${esc(p.id)}" title="Remove this property" aria-label="Remove the property ${esc(p.name)}">✕</button></span>`).join("")}<input type="text" id="mvnew" placeholder="New property, e.g. Tool" aria-label="Name of a new property"><button class="btn" data-mv="addprop">+ Add a property</button></div>`;
+  if(notes)h+=`<div class="mvbar"><span class="lab">Properties</span>${props().map(p=>`<span class="mvchip">${esc(p.name)}<button class="vis" data-mv="propvis" data-id="${esc(p.id)}" aria-pressed="${!!p.client}" title="Switch whether the client sees this on the locked plan">${p.client?"Client sees":"Private"}</button><button data-mv="delprop" data-id="${esc(p.id)}" title="Remove this property" aria-label="Remove the property ${esc(p.name)}">✕</button></span>`).join("")}<input type="text" id="mvnew" placeholder="New property, e.g. Tool" aria-label="Name of a new property"><button class="btn" data-mv="addprop">+ Add a property</button></div>`;
   if(!L.length)h+=`<p class="empty">Nothing here yet.</p>`;
   G.forEach(g=>{
     h+=`<section class="mvg"><h3>${esc(g.list[0].where)}</h3>${g.list.map(e=>{
@@ -1389,6 +1434,7 @@ $("doc").addEventListener("click",ev=>{
   if(a==="back"){ui.mapView=false;paint(true);scrollTo(0,0)}
   else if(a==="key"){ui.map={...ui.map,by:b.dataset.by,q:"",tag:b.dataset.v};keepUi();paintPanel(true);paint(true)}
   else if(a==="addprop")addProp();
+  else if(a==="propvis"){C.props=props().map(p=>p.id===b.dataset.id?{...p,client:!p.client}:p);setCfg();paint(true);paintPanel()}
   else if(a==="delprop"){C.props=props().filter(p=>p.id!==b.dataset.id);setCfg();paint(true)}
   else if(a==="go"){ui.mapView=false;paint(true);jump(b.dataset.k,b.dataset.id)}
 });
@@ -1428,6 +1474,95 @@ $("rail").addEventListener("click",ev=>{
   setCfg();repaint();
 });
 document.addEventListener("click",ev=>{if(!ev.target.closest("[data-runall]"))return;const S=shutSet(),all=mods().every(s=>S.has(s.id));mods().forEach(s=>all?S.delete(s.id):S.add(s.id));keepShut();paint(true)});
+
+/* ---------- the locked plan: cfg.plan = {locked, lockedAt, weeks[], cost{show,fixedLabel,fixed,fixedNote,retIntro,rets[{name,monthly,desc}]}, need, next} ---------- */
+const pl=()=>C.plan||{};
+const plc=()=>pl().cost||{};
+const lines=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+function planModules(){const M=mods();return planIds().map(id=>M.find(s=>s.id===id)).filter(Boolean)}
+function clientProps(it){const a=A[it.id]||{};return props().filter(p=>p.client&&(a.props||{})[p.id]).map(p=>[p.name,a.props[p.id]])}
+function needFromClient(){
+  const m=content.meta||{},raw=[(String(m.forLine||"").match(/^for\s+([^·,]+)/i)||[])[1]||"",m.client||"",String(m.label||"").replace(/[()]/g," ")].join(" ");
+  const T=[...new Set(raw.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3&&!["with","from","team","that","works"].includes(w)))];
+  const out=[];if(!T.length)return out;
+  planModules().forEach(s=>(s.steps||[]).forEach(st=>{const it=BYID[st.id];if(!it)return;clientProps(it).forEach(([k,v])=>{const n=String(v).toLowerCase().replace(/\s+/g,"");if(T.some(t=>n.includes(t)))out.push({mod:s.name,step:st.name,v})})}));
+  return out;
+}
+function planHtml(exp){
+  const m=content.meta||{},P=planModules(),c=plc(),W=(pl().weeks||[]).map(lines),later=mods().filter(s=>!P.includes(s));
+  const cp=it=>{const L=clientProps(it);return L.length?`<span class="pl">${L.map(([k,v])=>`<span><i>${esc(k)}</i> ${esc(v)}</span>`).join("")}</span>`:""};
+  const when=pl().lockedAt?new Date(pl().lockedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+  let h=`<section id="tw-plan" class="planpage"><header class="hero">${m.forLine?`<div class="for">${esc(m.forLine)}</div>`:""}<h1>Your plan</h1><p class="lede">What we agreed${when?" on "+esc(when):""}: ${P.length===1?"one module":esc(NUMW[P.length]||P.length)+" modules"} to start with, in the order below.</p></header>`;
+  h+=`<section class="pp" id="pp-agreed"><h2>What we agreed</h2>${keyBar(true)}${P.map((s,i)=>`<article class="ppm"><h3><span class="rank">${i+1}</span>${esc(s.name||"Untitled")}</h3>${s.headline?`<p>${esc(s.headline)}</p>`:""}${(s.steps||[]).length?`<details class="steps"><summary class="sub">What gets done<span class="rc"> · ${s.steps.length} step${s.steps.length===1?"":"s"}</span></summary><ol>${s.steps.map(st=>{const it=BYID[st.id];return `<li class="${whoOf(it)||""}"><b>${esc(st.name||"")}</b><span class="d">${esc(st.detail||"")}</span>${it?cp(it):""}</li>`}).join("")}</ol></details>`:""}</article>`).join("")}</section>`;
+  if(W.some(w=>w.length))h+=`<section class="pp" id="pp-weeks"><h2>Week by week</h2><p>The fixed build runs for ${esc(NUMW[W.length]||W.length)} week${W.length===1?"":"s"}.</p><ol class="weeks">${W.map((w,i)=>`<li><b>Week ${i+1}</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></li>`).join("")}</ol></section>`;
+  const need=needFromClient(),extra=lines(pl().need);
+  if(need.length||extra.length)h+=`<section class="pp" id="pp-need"><h2>What we need from you</h2><ul class="plain">${need.map(n=>`<li><b>${esc(n.step)}</b> (${esc(n.mod)}): ${esc(n.v)}</li>`).join("")}${extra.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`;
+  if(c.show){
+    const R=(c.rets||[]).filter(r=>(r.name||"").trim()),fx=num(c.fixed);
+    if(fx||R.length)h+=`<section class="pp" id="pp-cost"><h2>Cost</h2>${fx?`<div class="cost"><span class="sub">${esc(c.fixedLabel||"Fixed build")}</span><span class="amt">${inr(c.fixed)} <small>one time</small></span>${lines(c.fixedNote).map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:""}${R.length?`<h3>After the build: retainer options</h3>${lines(c.retIntro).map(x=>`<p>${esc(x)}</p>`).join("")}<div class="rets">${R.map(r=>`<label class="cost ret"><input type="radio" name="tw-ret" value="${esc(r.name.trim())}"><b>${esc(r.name.trim())}</b>${num(r.monthly)?`<span class="amt">${inr(r.monthly)} <small>a month</small></span>`:""}${lines(r.desc).length?`<ul>${lines(r.desc).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</label>`).join("")}</div>`:""}</section>`;
+  }
+  if(later.length)h+=`<section class="pp" id="pp-later"><h2>Not in this round</h2><p>Parked for now. Each one can be added later.</p><ul class="plain">${later.map(s=>`<li><b>${esc(s.name||"Untitled")}</b>${s.headline?": "+esc(s.headline):""}</li>`).join("")}</ul></section>`;
+  if(lines(pl().next).length)h+=`<section class="pp" id="pp-next"><h2>What happens next</h2>${lines(pl().next).map(x=>`<p>${esc(x)}</p>`).join("")}</section>`;
+  h+=`<section class="pp" id="pp-go"><h2>Ready to start?</h2></section><section class="pp" id="pp-thread"><h2>Notes and questions</h2></section>`;
+  return h+`</section>`;
+}
+function pPlan(){
+  const p=pl(),c=plc(),P=planModules(),W=p.weeks&&p.weeks.length?p.weeks:["","","",""],ta=(path,v,ph,lab)=>`<textarea data-pl="${path}" placeholder="${esc(ph||"")}" aria-label="${esc(lab||ph||path)}">${esc(v||"")}</textarea>`;
+  let h=`<div class="plstat${p.locked?" on":""}">${p.locked?`<b>Locked in</b> on ${esc(new Date(p.lockedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))}: ${P.map(s=>esc(s.name)).join(", ")||"no modules picked"}. The client page now opens on Your plan, with the full proposal as the second tab. Publish the client page to send any change.`:`Not locked yet. ${P.length?`Picked: ${P.map(s=>esc(s.name)).join(", ")}.`:"Pick modules in Your plan first."} Locking makes Your plan the first thing the client sees.`}</div>`;
+  h+=`<div class="row"><button class="btn${p.locked?"":" pri"}" data-plact="${p.locked?"unlock":"lock"}"${P.length||p.locked?"":" disabled"}>${p.locked?"Unlock":"Lock these in"}</button></div>`;
+  h+=`<div class="plf"><span class="lab">Week by week (fixed build only)</span><select data-plact="weeks" aria-label="How many weeks">${[4,5,6,7,8,9,10,11,12].map(n=>`<option${W.length===n?" selected":""}>${n}</option>`).join("")}</select>${W.map((w,i)=>`<label>Week ${i+1}${ta("weeks."+i,w,"Outcomes or activities, one per line","Week "+(i+1))}</label>`).join("")}</div>`;
+  h+=`<div class="plf"><span class="lab">Cost</span><label class="chk"><input type="checkbox" data-plchk="cost.show" ${c.show?"checked":""}> Show costs on the client page</label><div class="card"><label>Name of the fixed part<input type="text" data-pl="cost.fixedLabel" value="${esc(c.fixedLabel||"")}" placeholder="Fixed build"></label><label>Fixed amount ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.fixed" value="${esc(c.fixed??"")}"></label><label>What it covers${ta("cost.fixedNote",c.fixedNote,"One point per line")}</label></div><label>About the retainers${ta("cost.retIntro",c.retIntro,"What a retainer is and how the options differ")}</label>${(c.rets||[]).map((r,i)=>`<div class="card"><label>Option name<input type="text" data-pl="cost.rets.${i}.name" value="${esc(r.name||"")}"></label><label>Monthly ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.rets.${i}.monthly" value="${esc(r.monthly??"")}"></label><label>What is included${ta(`cost.rets.${i}.desc`,r.desc,"One point per line")}</label><button class="btn" data-plact="delret" data-i="${i}">Remove this option</button></div>`).join("")}<button class="btn" data-plact="addret">+ Retainer option</button></div>`;
+  h+=`<div class="plf"><span class="lab">What we need from you</span><p class="note">Steps where a client-visible property names the client are listed for you${needFromClient().length?` (${needFromClient().length} now)`:""}. Add anything else here.</p>${ta("need",p.need,"One per line","Anything else we need from the client")}</div>`;
+  h+=`<div class="plf"><span class="lab">What happens next</span>${ta("next",p.next,"Start date, the first two weeks")}</div>`;
+  h+=`<div class="plf"><span class="lab">Properties the client sees</span>${props().length?props().map(x=>`<label class="chk"><input type="checkbox" data-plprop="${esc(x.id)}" ${x.client?"checked":""}> ${esc(x.name)}</label>`).join(""):`<p class="note">No properties yet. Add one from Map work.</p>`}</div>`;
+  h+=`<div class="plf"><span class="lab">Notes and questions from the client</span><div class="thr" id="thr">${thrHtml()}</div><textarea id="thrin" placeholder="Reply to the client" aria-label="Reply to the client"></textarea><div class="row"><button class="btn pri" data-plact="reply">Send reply</button><button class="btn" data-plact="thrload">Check for new</button></div><p class="note" id="throut">Replies show on the client page straight away. Nobody is emailed yet.</p></div>`;
+  return h;
+}
+let THR={pid:null,items:null,err:""};
+function thrHtml(){
+  if(THR.pid!==pid){THR={pid,items:null,err:""};thrLoad()}
+  if(THR.err)return `<p class="note">${esc(THR.err)}</p>`;
+  if(!THR.items)return `<p class="note">Loading…</p>`;
+  if(!THR.items.length)return `<p class="note">Nothing yet.</p>`;
+  return THR.items.map(t=>`<div class="m ${esc(t.who)} ${esc(t.kind)}"><small>${esc(t.name||(t.who==="team"?"You":"Client"))} · ${esc(new Date(t.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}${t.kind==="accept"?" · said yes, go ahead":""}</small>${esc(t.body)}${t.extra&&t.extra.retainer?`\nRetainer option: ${esc(t.extra.retainer)}`:""}</div>`).join("");
+}
+async function thrLoad(){
+  const sb=Store.client&&Store.client(),at=pid;if(!sb){THR.items=[];return}
+  const r=await sb.from("studio_client_thread").select("who,kind,name,body,extra,at").eq("pid",at).order("at");
+  if(at!==pid)return;THR.items=r.data||[];THR.err=r.error?"Couldn't load the notes.":"";const el=$("thr");if(el)el.innerHTML=thrHtml();
+}
+async function thrReply(){
+  const el=$("thrin"),out=$("throut"),body=(el.value||"").trim(),sb=Store.client&&Store.client();if(!body||!sb)return;
+  const pg=await sb.from("studio_client_pages").select("slug").eq("pid",pid).maybeSingle();
+  if(!pg.data){out.textContent="Publish the client page first, so there is a page to reply on.";return}
+  let me="";try{me=localStorage.getItem("studio-myname")||""}catch(e){}
+  if(!me){me=(prompt("Your name, as the client should see it","Shrishti")||"").trim();if(!me)return;try{localStorage.setItem("studio-myname",me)}catch(e){}}
+  const r=await sb.from("studio_client_thread").insert({slug:pg.data.slug,pid,who:"team",kind:"note",name:me,body,by:Store.user&&Store.user.id||null});
+  if(r.error){out.textContent="That didn't send. Try again.";return}
+  el.value="";out.textContent="Sent.";thrLoad();
+}
+function plSet(path,v){
+  const k=path.split("."),root=JSON.parse(JSON.stringify(pl()));let o=root;
+  if(k[0]==="weeks"&&!(root.weeks&&root.weeks.length))root.weeks=["","","",""];
+  for(let i=0;i<k.length-1;i++){const key=/^\d+$/.test(k[i])?+k[i]:k[i];if(o[key]==null)o[key]=/^\d+$/.test(k[i+1])?[]:{};o=o[key]}
+  const last=k[k.length-1];o[/^\d+$/.test(last)?+last:last]=v;C.plan=root;setCfg();
+}
+$("pbody").addEventListener("input",ev=>{const t=ev.target;if(t.dataset.pl){plSet(t.dataset.pl,t.type==="number"?(t.value===""?"":+t.value):t.value);if(client())paint()}});
+$("pbody").addEventListener("change",ev=>{
+  const t=ev.target;
+  if(t.dataset.plchk){plSet(t.dataset.plchk,t.checked);if(client())paint()}
+  else if(t.dataset.plprop){C.props=props().map(p=>p.id===t.dataset.plprop?{...p,client:t.checked}:p);setCfg();paint(true)}
+  else if(t.dataset.plact==="weeks"){const n=+t.value,w=(pl().weeks&&pl().weeks.length?pl().weeks:["","","",""]).slice(0,n);while(w.length<n)w.push("");C.plan={...pl(),weeks:w};setCfg();paintPanel(true)}
+});
+$("pbody").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-plact]");if(!b)return;const a=b.dataset.plact,c=plc();
+  if(a==="lock"){C.plan={...pl(),locked:true,lockedAt:new Date().toISOString(),modules:planIds()};C.planOrder=planIds();setCfg();const at=pid;setTimeout(()=>freeze(at,"Locked in"),900);repaint()}
+  else if(a==="unlock"){C.plan={...pl(),locked:false};setCfg();repaint()}
+  else if(a==="addret"){C.plan={...pl(),cost:{...c,rets:[...(c.rets||[]),{name:"",monthly:"",desc:""}]}};setCfg();paintPanel(true)}
+  else if(a==="delret"){C.plan={...pl(),cost:{...c,rets:(c.rets||[]).filter((_,i)=>i!==+b.dataset.i)}};setCfg();paintPanel(true)}
+  else if(a==="reply")thrReply();
+  else if(a==="thrload"){THR.items=null;thrLoad()}
+});
 
 /* ---------- flow map fields ---------- */
 $("pbody").addEventListener("change",ev=>{

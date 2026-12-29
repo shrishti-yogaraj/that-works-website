@@ -112,6 +112,21 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .cp-wrap .key{position:static}
 }
 @media print{.cp-bar,.cp-plan,.cp-pick,.cp-shade{display:none!important}}
+
+/* locked plan */
+.cp-wrap.cp-locked{display:block;max-width:940px}
+.cp-tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;background:var(--bg);padding:10px 0;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.cp-tabs button{flex:0 1 auto;border:0;background:none;border-radius:8px;padding:10px 16px;min-height:44px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.cp-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.cp-thread{display:flex;flex-direction:column;gap:10px;margin:6px 0 10px}
+.cp-msg{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);white-space:pre-wrap;max-width:85%}
+.cp-msg.you{align-self:flex-end}
+.cp-msg.team{border-color:var(--ink)}
+.cp-msg small{display:block;color:var(--muted);font-size:.8rem;margin-bottom:2px}
+#pp-go input,#pp-thread input,#pp-thread textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink)}
+#pp-go .cp-field,#pp-thread .cp-field{max-width:520px}
+#pp-thread textarea{min-height:96px}
+@media (max-width:640px){.cp-tabs button{flex:1}.cp-msg{max-width:100%}}
 </style>
 </head>
 <body>
@@ -168,8 +183,65 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var wrap=document.createElement("div");wrap.className="cp-wrap";
     var main=document.createElement("main");main.className="doc";main.id="doc";main.innerHTML=src.innerHTML;
     wrap.appendChild(main);document.body.appendChild(wrap);
-    interact(main,wrap);
+    var planEl=main.querySelector("#tw-plan"),full=main.querySelector("#tw-full");
+    if(planEl&&full)locked(main,wrap,planEl,full);else interact(main,wrap);
     scrollTo(0,0);
+  }
+
+  /* ---------- a locked plan: "Your plan" first, the full proposal as a second tab ---------- */
+  function locked(main,wrap,planEl,full){
+    var el=function(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+    var get=function(k){try{return localStorage.getItem(k)||""}catch(e){return""}},put=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+    wrap.classList.add("cp-locked");
+    var fh=full.querySelector(".fullhead");if(fh)fh.remove();
+    var tabs=el("nav","cp-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Pages");
+    var T=[["plan","Your plan",planEl],["full","Full proposal",full]].map(function(x){
+      var b=el("button",null,x[1]);b.type="button";b.setAttribute("role","tab");b.dataset.tab=x[0];tabs.appendChild(b);
+      b.addEventListener("click",function(){show(x[0]);scrollTo(0,0)});return {id:x[0],b:b,pane:x[2]}});
+    function show(id){T.forEach(function(x){var on=x.id===id;x.pane.hidden=!on;x.b.setAttribute("aria-selected",on)})}
+    main.insertBefore(tabs,main.firstChild);show("plan");
+    full.addEventListener("click",function(e){var a=e.target.closest('a[href^="#sec-"]');if(a){var s=document.getElementById(a.getAttribute("href").slice(1));if(s){e.preventDefault();s.scrollIntoView()}}});
+
+    var RET="twc-ret:"+slug,NAME="twc-name:"+slug;
+    Array.prototype.forEach.call(planEl.querySelectorAll('input[name="tw-ret"]'),function(r){if(r.value===get(RET))r.checked=true;r.addEventListener("change",function(){put(RET,r.value)})});
+    var chosen=function(){var r=planEl.querySelector('input[name="tw-ret"]:checked');return r?r.value:""};
+
+    var go=planEl.querySelector("#pp-go"),th=planEl.querySelector("#pp-thread");
+    go.insertAdjacentHTML("beforeend",'<p id="cp-go-text">If this looks right, say so here and we will get started.'+(planEl.querySelector('input[name="tw-ret"]')?' Pick a retainer option above first if you have one in mind. You can decide that later too.':'')+'</p>'+
+      '<div class="cp-field"><label for="cp-go-name">Your name</label><input id="cp-go-name" type="text" autocomplete="name"></div>'+
+      '<div class="cp-row"><button class="cp-cta" id="cp-go" type="button">Yes, go ahead</button></div><p class="cp-small" id="cp-go-out" role="status"></p>');
+    th.insertAdjacentHTML("beforeend",'<p>Ask anything or leave a note. Shrishti replies here, and you will both see the thread on this page.</p><div class="cp-thread" id="cp-thread"></div>'+
+      '<div class="cp-field"><label for="cp-th-name">Your name</label><input id="cp-th-name" type="text" autocomplete="name"></div>'+
+      '<div class="cp-field"><label for="cp-th-body">Your note or question</label><textarea id="cp-th-body"></textarea></div>'+
+      '<div class="cp-row"><button class="cp-cta" id="cp-th-send" type="button">Send</button></div><p class="cp-small" id="cp-th-out" role="status"></p>');
+    var n1=$("cp-go-name"),n2=$("cp-th-name");n1.value=n2.value=get(NAME);
+    [n1,n2].forEach(function(n){n.addEventListener("input",function(){put(NAME,n.value);n1.value=n2.value=n.value})});
+    var fmt=function(at){try{return new Date(at).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
+    function draw(items){
+      var box=$("cp-thread");box.replaceChildren();
+      var notes=items.filter(function(x){return x.kind!=="accept"}),yes=items.filter(function(x){return x.kind==="accept"}).pop();
+      if(!notes.length)box.appendChild(el("p","cp-small","No notes yet."));
+      notes.forEach(function(x){var m=el("div","cp-msg "+(x.who==="team"?"team":"you"));m.appendChild(el("small",null,(x.name||(x.who==="team"?"That Works Co":"You"))+" · "+fmt(x.at)));m.appendChild(el("div",null,x.body));box.appendChild(m)});
+      if(yes){$("cp-go-out").textContent="Confirmed by "+(yes.name||"you")+" on "+fmt(yes.at)+"."+(yes.extra&&yes.extra.retainer?" Retainer option: "+yes.extra.retainer+".":"");$("cp-go").textContent="Confirm again"}
+    }
+    function load(){return rpc("studio_client_thread_get",{p_slug:slug,p_token:token}).then(function(r){if(r&&r.ok)draw(r.items||[])}).catch(function(){})}
+    function post(kind,name,body,extra,out,btn){
+      btn.disabled=true;out.textContent="Sending…";
+      return rpc("studio_client_thread_post",{p_slug:slug,p_token:token,p_kind:kind,p_name:name,p_body:body,p_extra:extra}).then(function(r){
+        if(r&&r.ok){out.textContent=kind==="accept"?"":"Sent.";return load().then(function(){return true})}
+        out.textContent=r&&r.reason==="password"?"This page has been updated since you opened it. Reload the page and enter the password again.":r&&r.reason==="limit"?"That is a lot of notes for one day. Please email Shrishti instead.":"That didn't send. Please try again.";
+      }).catch(function(){out.textContent="That didn't send. Check your connection and try again."}).then(function(ok){btn.disabled=false;return ok});
+    }
+    $("cp-go").addEventListener("click",function(){
+      var name=n1.value.trim(),out=$("cp-go-out");if(!name){out.textContent="Please add your name first.";n1.focus();return}
+      var ret=chosen();post("accept",name,"Yes, go ahead.",ret?{retainer:ret}:null,out,$("cp-go"));
+    });
+    $("cp-th-send").addEventListener("click",function(){
+      var body=$("cp-th-body").value.trim(),out=$("cp-th-out");if(!body){out.textContent="Write your note first.";$("cp-th-body").focus();return}
+      post("note",n2.value.trim(),body,null,out,$("cp-th-send")).then(function(ok){if(ok)$("cp-th-body").value=""});
+    });
+    load();
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
   }
 
   function interact(main,wrap){
