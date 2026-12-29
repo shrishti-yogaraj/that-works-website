@@ -179,7 +179,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       var h=sec.querySelector(".mhead h2");if(!h)return;
       var c=h.cloneNode(true);Array.prototype.forEach.call(c.querySelectorAll(".marks,.chip"),function(x){x.remove()});
       var chip=sec.querySelector(".mhead .chip.sc");
-      var m={id:sec.id.replace(/^sec-/,""),name:c.textContent.trim(),sec:sec,inScope:!!chip&&/in scope/i.test(chip.textContent),fails:[]};
+      var m={id:sec.id.replace(/^sec-/,""),name:c.textContent.trim(),sec:sec,inScope:!!chip&&/in scope/i.test(chip.textContent),rank:chip&&+chip.dataset.rank||999,fails:[]};
       M.push(m);byId[m.id]=m;
       var pick=el("button","cp-pick");pick.type="button";pick.dataset.pick=m.id;sec.querySelector(".mhead").appendChild(pick);
       var ul=sec.querySelector(".fails ul");
@@ -219,6 +219,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var ids=M.map(function(m){return m.id});
     var S={order:ids.slice(),picked:{},fails:{},notes:{},from:""};
     M.forEach(function(m){if(m.inScope)S.picked[m.id]=1});
+    var first=M.filter(function(m){return m.inScope}).sort(function(x,y){return x.rank-y.rank}).map(function(m){return m.id});S.order=first.concat(ids.filter(function(x){return first.indexOf(x)<0}));
     try{
       var saved=JSON.parse(localStorage.getItem(PLAN));
       if(saved&&Array.isArray(saved.order)){

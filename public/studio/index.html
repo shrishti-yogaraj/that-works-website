@@ -288,6 +288,88 @@ h2{font-size:1.7rem;letter-spacing:-.01em}
 .flow .n.go{cursor:pointer} .flow .n.go:hover rect{stroke-width:2.5} .flow a{text-decoration:none}
 .mapf{display:flex;flex-direction:column;gap:8px}
 .mapf select,.mapf input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:16px}
+
+/* Top bar: one quiet row of text buttons, with the one main action filled in. */
+.bar .in{gap:2px 4px;padding:8px 20px}
+.bar select,.bar button{border:0;border-radius:8px;padding:7px 11px;min-height:36px;font-size:.92rem;font-weight:600;background:transparent}
+.bar button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+.bar .brand,.bar .brand:hover{background:none;padding:0;margin-right:auto}
+.bar select{max-width:260px;background:color-mix(in srgb,var(--bg) 12%,transparent);margin-right:6px}
+.bar button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.bar #pubb{background:var(--accent);color:#fff;margin-left:6px}
+.bar #pubb:hover{filter:brightness(1.08)}
+.bar #exportb{margin-left:10px;position:relative}
+.bar #exportb::before{content:"";position:absolute;left:-7px;top:8px;bottom:8px;width:1px;background:color-mix(in srgb,var(--bg) 30%,transparent)}
+.bar #signout{font-weight:500;opacity:.75}
+.bar .save{margin:0 6px}
+.bar #pubs{border-radius:6px}
+
+/* "How it runs" opens and closes. */
+details.steps{display:block}
+.steps>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;margin-bottom:12px;width:fit-content}
+.steps>summary::-webkit-details-marker{display:none}
+.steps>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 3px 0 2px;transition:transform .15s}
+.steps:not([open])>summary::before{transform:rotate(-45deg);margin-top:0}
+.steps:not([open])>summary{margin-bottom:0}
+.steps[open]>summary .rc{display:none}
+.key .runall{margin-left:auto;color:var(--muted);cursor:pointer}
+.key .runall:hover{color:var(--ink);text-decoration:underline}
+
+/* Little subtitles under a step: owner and any properties you added. Never on the client page. */
+.steps li .pl{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 0;font-size:.85rem;color:var(--muted);margin-top:2px}
+.pl>span+span::before{content:"·";margin:0 8px}
+.pl i{font-style:normal;font-weight:600}
+@media (max-width:640px){.steps li .pl{grid-column:1}}
+
+/* Contents chips wrap instead of running off the side. */
+.toc{flex-wrap:wrap;overflow:visible}
+
+/* Your plan: a rail beside the proposal, when there is room for it. */
+.rail{display:none}
+@media (min-width:1280px){
+  .wrap:has(.rail:not([hidden])){grid-template-columns:260px minmax(0,1fr) 400px;gap:36px;max-width:1600px}
+  .wrap:has(.rail:not([hidden])) .toc{display:none}
+  .rail:not([hidden]){display:flex;flex-direction:column;gap:12px;position:sticky;top:72px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+}
+body.client .rail{display:none!important}
+.rail h2{font-size:1.15rem}
+.rail p{font-size:.85rem;color:var(--muted)}
+.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.plan li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px;background:var(--bg);font-size:.9rem}
+.plan li.on{border-color:var(--ink)}
+.plan li.off .nm{color:var(--muted);font-weight:500}
+.plan .rank{font-family:var(--display);font-weight:700;color:var(--accent);min-width:1.1em}
+.plan .nm{border:0;background:none;padding:2px 0;text-align:left;font-weight:600;color:var(--ink)}
+.plan .nm:hover{text-decoration:underline}
+.plan .nm small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+.plan .btns{display:flex;gap:1px}
+.plan .btns button{border:0;background:transparent;border-radius:6px;width:26px;height:26px;line-height:1;font-size:15px;color:var(--muted)}
+.plan .btns button:hover{background:var(--line);color:var(--ink)}
+.plan .btns button:disabled{opacity:.25;cursor:default}
+.rail .count{font-size:.85rem;color:var(--ink)}
+
+/* Map view: one key element pulled up into the page. */
+.mv{display:flex;flex-direction:column;gap:22px}
+.mv h1{font-size:2rem;display:flex;align-items:center;gap:12px}
+.mv h1 .dot{width:16px;height:16px;border-radius:5px;flex:none}
+.mv h3{font-size:1.15rem;font-weight:700;padding-top:18px;border-top:2px solid var(--ink)}
+.mvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mvbar .lab{margin:0 4px 0 0}
+.mvbar input[type=text]{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-size:16px;min-width:0;width:220px}
+.mvchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:.88rem;font-weight:600;min-height:36px}
+.mvchip button{border:0;background:none;color:var(--muted);padding:0 2px;font-size:.95rem}
+.mvchip button:hover{color:var(--accent)}
+.mvg{display:flex;flex-direction:column;gap:10px}
+.mvr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:12px;padding:12px 14px}
+.mvr .go{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--c,var(--ink))}
+.mvr .go:hover{text-decoration:underline}
+.mvr .d{display:block;margin-top:2px;font-size:.92rem}
+.mvr .wh{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.mvf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}
+.mvf label{font-size:.75rem;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.mvf input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 8px;font-size:16px;width:100%}
+.mvf label.wide{grid-column:1/-1}
+@media (max-width:900px){.mvr{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="work athome">
@@ -306,6 +388,7 @@ h2{font-size:1.7rem;letter-spacing:-.01em}
 <div id="status" class="status">Loading proposals…</div>
 <div id="homev" class="home" hidden></div>
 <div class="wrap" id="wrap" hidden>
+  <nav class="rail" id="rail" aria-label="Your plan" hidden></nav>
   <main class="doc" id="doc"></main>
   <aside class="panel" id="panel">
     <div class="tabs" role="tablist">
@@ -701,6 +784,7 @@ function keyBar(cl){
   let h=ITEMS.some(it=>it.kind==="step")?WHO.map(w=>k("who",w[0],`<i class="dot" style="--c:${w[2]}"></i>${esc(w[1])}`)).join(""):"";
   if(cl||!hid("tags"))h+=C.tags.filter(t=>used.has(t.id)&&(!cl||C.show[t.id])).map(t=>k("tag",t.id,`<i class="dot" style="--c:${esc(t.color)}"></i>${esc(t.name)}`)).join("");
   h+=Object.keys(ICONS).filter(x=>icons.has(x)).map(x=>k("activity",x,`${svg(x)}${esc(iconLabel(x))}`)).join("");
+  if(h&&!cl&&mods().some(s=>(s.steps||[]).length))h+=`<button class="k runall" data-runall>${mods().every(s=>shutSet().has(s.id))?"Expand all steps":"Collapse all steps"}</button>`;
   return h?`<div class="key" aria-label="Key">${h}</div>`:"";
 }
 function renderDoc(cl,exp){
@@ -736,7 +820,7 @@ function renderDoc(cl,exp){
     if(e)h+=`<h2>${E(p+"name",s.name,"Module name")}<span class="tools">${TB("mod-up","↑","Move module up",si)}${TB("mod-down","↓","Move module down",si)}${TB("mod-lib","Save to library","Keep a copy of this module in your library",si)}${TB("mod-del","✕","Remove this module",si)}</span></h2>`;
     else h+=`<h2${di(s.id+"-module")}>${tx(s.id+"-module","t",s.name||"Untitled module",cl)}${marks(M,cl)}</h2>`;
     if(!cl&&!e&&!hid("scope"))h+=`<div class="seg scope" role="group" aria-label="Scope">${SCOPE.map(([k,l])=>`<button data-scope="${esc(s.id)}" data-v="${k}" aria-pressed="${st8===k}">${l}</button>`).join("")}</div>`;
-    if(cl&&cs()==="marked"&&(st8==="in"||st8==="later"))h+=`<span class="chip sc" style="--t:var(--${st8==="in"?"sys":"sup"})">${st8==="in"?"In scope":"Later"}</span>`;
+    if(cl&&cs()==="marked"&&(st8==="in"||st8==="later"))h+=`<span class="chip sc"${st8==="in"?` data-rank="${planIds().indexOf(s.id)+1}"`:""} style="--t:var(--${st8==="in"?"sys":"sup"})">${st8==="in"?"In scope":"Later"}</span>`;
     h+=`</div>`;
     {const nd=needsOf(s);if(nd.length&&!e){h+=`<p class="needs">Builds on ${nd.map(x=>`${esc(x.n)}. ${esc(x.name)}`).join(" and ")}</p>`;const miss=nd.filter(x=>!inScope(x.id));if(!cl&&inScope(s.id)&&miss.length&&!hid("notes"))h+=`<p class="warn">In scope, but it needs ${miss.map(x=>`Module ${esc(x.n)}`).join(" and ")}, which ${miss.length>1?"are":"is"} not in scope.</p>`}}
     if(sp&&!e)h+=priceRow(s,cl);
@@ -747,13 +831,13 @@ function renderDoc(cl,exp){
       if(s.line)h+=`<p class="line">${esc(s.line)}</p>`;
     }
     const steps=s.steps||[],fails=s.fails||[];
-    const stepLi=(st,j)=>{const x=BYID[st.id];return `<li class="${whoOf(x)||""}"${di(st.id)}><b>${tx(st.id,"n",st.name,cl,p+"steps."+j+".name","Step name")}${marks(x,cl)}${e?`<span class="tools">${TB("step-who",`<i class="dot" style="--c:var(--c)"></i>Who`,"Change who does this step",si,j)}${TB("step-up","↑","Move step up",si,j)}${TB("step-down","↓","Move step down",si,j)}${TB("step-del","✕","Remove this step",si,j)}</span>`:""}</b><span class="d">${tx(st.id,"d",st.detail,cl,p+"steps."+j+".detail","What happens in this step")}</span></li>`};
+    const stepLi=(st,j)=>{const x=BYID[st.id];return `<li class="${whoOf(x)||""}"${di(st.id)}><b>${tx(st.id,"n",st.name,cl,p+"steps."+j+".name","Step name")}${marks(x,cl)}${e?`<span class="tools">${TB("step-who",`<i class="dot" style="--c:var(--c)"></i>Who`,"Change who does this step",si,j)}${TB("step-up","↑","Move step up",si,j)}${TB("step-down","↓","Move step down",si,j)}${TB("step-del","✕","Remove this step",si,j)}</span>`:""}</b><span class="d">${tx(st.id,"d",st.detail,cl,p+"steps."+j+".detail","What happens in this step")}</span>${cl||e?"":propsLine(x)}</li>`};
     const O=optsOf(s),isBase=st=>!st.opt||!O.some(o=>o.id===st.opt);
     if(steps.length||e){
-      h+=`<div class="steps"><div class="sub" style="margin-bottom:12px">How it runs</div><ol>${steps.map((st,j)=>isBase(st)?stepLi(st,j):"").join("")}</ol>${e?`<button class="add" data-act="step-add" data-s="${si}">+ Step</button>`:""}`;
+      h+=(e?`<div class="steps"><div class="sub" style="margin-bottom:12px">How it runs</div>`:`<details class="steps"${cl?" open":` data-run="${esc(s.id)}"${shutSet().has(s.id)?"":" open"}`}><summary class="sub">How it runs<span class="rc"> · ${steps.length} step${steps.length===1?"":"s"}</span></summary>`)+`<ol>${steps.map((st,j)=>isBase(st)?stepLi(st,j):"").join("")}</ol>${e?`<button class="add" data-act="step-add" data-s="${si}">+ Step</button>`:""}`;
       O.forEach((o,k)=>{const on=optOn(s,o.id),inner=steps.map((st,j)=>st.opt===o.id?stepLi(st,j):"").join("");if(!inner&&!e)return;
         h+=`<div class="opt${!cl&&on?" on":""}"><div class="opth"><span class="sub">Optional add-on</span> <b>${e?E(p+"options."+k+".name",o.name,"Name of this add-on"):esc(o.name||"Add-on")}</b>${e?`<span class="tools">${TB("opt-del","✕","Remove this add-on. Its steps go back to the main list",si,k)}</span>`:!cl&&!hid("scope")?`<button class="tb" data-opt="${esc(s.id)}|${esc(o.id)}" aria-pressed="${on}">${on?"Included":"Include"}</button>`:on&&cs()!=="all"?`<span class="chip" style="--t:var(--sys)">Included</span>`:""}</div><ol>${inner}</ol></div>`});
-      h+=`</div>`;
+      h+=e?`</div>`:`</details>`;
     }
     if(fails.length||e)h+=`<div class="fails"><div class="sub">What goes wrong without it</div><ul>${fails.map((f,j)=>{const x=BYID[f.id];return `<li${di(f.id)}>${tx(f.id,"t",f.text,cl,p+"fails."+j+".text","What goes wrong")}${marks(x,cl)}${e?`<span class="tools">${TB("fail-del","✕","Remove this line",si,j)}</span><span class="seen">${E(p+"fails."+j+".seen",f.seen,"Evidence seen on their site (optional)")}</span>`:f.seen?`<span class="seen">${esc(f.seen)}</span>`:""}</li>`}).join("")}</ul>${e?`<button class="add" data-act="fail-add" data-s="${si}">+ Line</button>`:""}</div>`;
     h+=`</section>`;
@@ -765,10 +849,13 @@ function renderDoc(cl,exp){
   return h;
 }
 const typing=()=>{const a=document.activeElement;return !!(a&&a.dataset&&a.dataset.e)};
-function paint(){
+function paint(force){
   if(!content||typing())return;
+  const mv=ui.mapView&&!client()&&!ui.edit,ae=document.activeElement;
+  if(mv&&!force&&ae&&$("doc").contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName))return;   // don't pull a field out from under the typist
   const y=scrollY;
-  $("doc").innerHTML=renderDoc(client());
+  $("doc").innerHTML=mv?renderMapView():renderDoc(client());
+  paintRail();
   if(ui.sel&&ui.sel.kind==="item"){const el=document.querySelector(`[data-item="${CSS.escape(ui.sel.id)}"]`);if(el)el.classList.add("sel")}
   scrollTo(0,y);
 }
@@ -828,7 +915,7 @@ function pMap(){
   if(m.by==="owner"){const open=G.find(g=>g.key==="No owner yet");h+=`<p class="note">Steps a person is involved in, plus anything you've annotated. Steps the system does alone are left out.</p><div class="stat"><span><b>${n}</b>items</span><span><b>${n-(open?open.list.length:0)}</b>with an owner</span><span><b>${open?open.list.length:0}</b>no owner yet</span></div>`}
   else h+=`<div class="stat"><span><b>${n}</b>found</span><span><b>${G.length}</b>groups</span></div>`;
   h+=G.map(g=>`<details class="grp" ${G.length<=3||n<=30?"open":""}><summary>${g.icon?svg(g.icon):g.color?`<i class="dot" style="--c:${esc(g.color)}"></i>`:""}${esc(g.title)}<span class="n">${g.list.length}</span></summary>${g.list.map(entHTML).join("")}</details>`).join("");
-  h+=`<button class="btn" id="copymap">Copy this map</button>`;
+  h+=`<div class="row"><button class="btn pri" data-mv="open">Open this map in the page</button><button class="btn" id="copymap">Copy this map</button></div>`;
   return h;
 }
 
@@ -965,7 +1052,7 @@ function unsubAll(){subs.forEach(u=>u());subs=[]}
 function err(e){setSave("Connection problem: "+(e&&e.code||"error"))}
 function openProposal(id,edit){
   if(!P[id])return;
-  unsubAll();pid=id;content=clone(P[id]);buildItems();A={};N={};PR={};SC={};H=[];C={tags:[],icons:{},show:{}};ui.sel=null;ui.focus=null;
+  unsubAll();pid=id;content=clone(P[id]);buildItems();A={};N={};PR={};SC={};H=[];C={tags:[],icons:{},show:{}};ui.sel=null;ui.focus=null;ui.mapView=false;
   fillPicker();setView("doc");setEdit(!!edit);
   const col=(name,fn)=>subs.push(Store.watchCollection(`${base()}/${name}`,o=>{fn(o);paint();paintPanel()},err));
   V={};col("versions",o=>{V=o});col("items",o=>{A=o});col("passages",o=>{N=o});col("prices",o=>{PR=o});col("scope",o=>{SC=o});
@@ -1089,7 +1176,7 @@ document.addEventListener("click",e=>{
   if(t.id==="freezeb"){t.disabled=true;freeze(pid,"Saved by hand").then(()=>paintPanel(true));return}
   const tc=t.closest("[data-toc]");if(tc){const el=$("sec-"+tc.dataset.toc);if(el)el.scrollIntoView({block:"start"});return}
   const sc=t.closest("[data-scope]");if(sc){setScope(sc.dataset.scope,sc.dataset.v);repaint();return}
-  const mp=t.closest("[data-map]");if(mp){ui.map={...ui.map,by:mp.dataset.map,q:"",tag:mp.dataset.v};ui.tab="map";keepUi();$("panel").classList.remove("min");paintPanel(true);return}
+  const mp=t.closest("[data-map]");if(mp){ui.map={...ui.map,by:mp.dataset.map,q:"",tag:mp.dataset.v};ui.tab="map";ui.mapView=true;keepUi();paintPanel(true);paint(true);scrollTo(0,0);return}
   if(t.id==="pmin"){$("panel").classList.toggle("min");return}
   const tab=t.closest(".tabs button");if(tab){if(ui.tab===tab.dataset.tab&&innerWidth<=1000){$("panel").classList.toggle("min");return}ui.tab=tab.dataset.tab;keepUi();$("panel").classList.remove("min");paintPanel(true);return}
   const by=t.closest("[data-by]");if(by){ui.map={...ui.map,by:by.dataset.by,tag:"all"};keepUi();paintPanel(true);if(by.dataset.by==="keyword")$("mapq")?.focus();return}
@@ -1197,6 +1284,90 @@ async function exportClient(){
   const btns=[["Copy HTML",b=>copy($("dlgx").value,b)],["Download .html",async b=>{try{b.textContent=await Store.download((pid||"proposal")+"-client.html",html)?"Downloaded":"Download isn't available here"}catch(e){b.textContent="Download declined"}}],["Close",()=>$("dlg").close()]];
   showDlg("Client page",`A clean page with no notes, owners, effort hours or internal tags.${ui.pricing?" Prices are included because \"Show prices\" is on.":" Prices are left out because \"Show prices\" is off."}${C.clientScope==="in"&&anyScope()?" Only modules in scope are included.":""}`,html,btns);
 }
+
+/* ---------- how it runs: open and closed, remembered on this device ---------- */
+let SH=null;
+function shutSet(){if(!SH||SH.pid!==pid){let a=[];try{a=JSON.parse(localStorage.getItem("studio-shut:"+pid)||"[]")}catch(e){}SH={pid,set:new Set(a)}}return SH.set}
+const keepShut=()=>{try{localStorage.setItem("studio-shut:"+pid,JSON.stringify([...shutSet()]))}catch(e){}};
+$("doc").addEventListener("toggle",ev=>{const d=ev.target;if(!d.dataset||!d.dataset.run||client())return;const S=shutSet();if(d.open===!S.has(d.dataset.run))return;d.open?S.delete(d.dataset.run):S.add(d.dataset.run);keepShut();const b=document.querySelector("[data-runall]");if(b)b.textContent=mods().every(s=>S.has(s.id))?"Expand all steps":"Collapse all steps"},true);
+
+/* ---------- properties: your own columns on any item (cfg.props, items/{id}.props) ---------- */
+const props=()=>C.props||[];
+function propsLine(it){
+  if(!it||hid("notes"))return"";
+  const a=A[it.id]||{},L=[];
+  if(a.owner)L.push(["Owner",a.owner]);
+  props().forEach(p=>{const v=(a.props||{})[p.id];if(v)L.push([p.name,v])});
+  return L.length?`<span class="pl">${L.map(([k,v])=>`<span><i>${esc(k)}</i> ${esc(v)}</span>`).join("")}</span>`:"";
+}
+
+/* ---------- map view: pull one element of the key up into the page ---------- */
+function mapKeys(){
+  const icons=new Set();Object.values(A).forEach(a=>(a.icons||[]).forEach(k=>icons.add(k)));Object.values(N).forEach(n=>(n.icons||[]).forEach(k=>icons.add(k)));
+  return [...WHO.map(w=>({by:"who",v:w[0],label:w[1],c:w[2]})),...(hid("tags")?[]:C.tags.map(t=>({by:"tag",v:t.id,label:t.name,c:t.color}))),...Object.keys(ICONS).filter(k=>icons.has(k)).map(k=>({by:"activity",v:k,label:iconLabel(k),icon:k}))];
+}
+function renderMapView(){
+  const m=ui.map,K=mapKeys(),cur=K.find(k=>k.by===m.by&&k.v===m.tag),notes=!hid("notes");
+  const E=groupsFor(m).flatMap(g=>g.list),seen=new Set(),L=E.filter(e=>{const k=e.kind+e.id;if(seen.has(k))return false;seen.add(k);return true});
+  const order=["_top",...(content.sections||[]).map(s=>s.id)],G=order.map(sid=>({sid,list:L.filter(e=>e.it.sec.id===sid)})).filter(g=>g.list.length);
+  const title=cur?cur.label:m.by==="keyword"?((m.q||"").trim()?`“${m.q.trim()}”`:"Type a word to pull things up"):(BY.find(b=>b[0]===m.by)||["","Map"])[1];
+  let h=`<div class="mv">${ownerList()}<div><button class="btn" data-mv="back">← Back to the proposal</button></div>`;
+  h+=`<div><h1>${cur&&cur.c?`<i class="dot" style="--c:${esc(cur.c)}"></i>`:cur&&cur.icon?svg(cur.icon):""}${esc(title)}</h1><p class="note" style="margin-top:8px">${L.length} item${L.length===1?"":"s"} across ${G.length} module${G.length===1?"":"s"}.${notes?" Fill in a property here and it shows under that step in the proposal. Only you see these: they never reach the client page.":""}</p></div>`;
+  h+=`<div class="mvbar"><span class="lab">Pull up</span>${K.map(k=>`<button class="tg" style="--t:${esc(k.c||"var(--ink)")}" data-mv="key" data-by="${k.by}" data-v="${esc(k.v)}" aria-pressed="${k===cur}">${k.icon?svg(k.icon):""}${esc(k.label)}</button>`).join("")}<input type="text" id="mvq" value="${esc(m.by==="keyword"?m.q:"")}" placeholder="or type a word, e.g. CRM" aria-label="Pull up by a word"></div>`;
+  if(notes)h+=`<div class="mvbar"><span class="lab">Properties</span><span class="mvchip">Owner</span>${props().map(p=>`<span class="mvchip">${esc(p.name)}<button data-mv="delprop" data-id="${esc(p.id)}" title="Remove this property" aria-label="Remove the property ${esc(p.name)}">✕</button></span>`).join("")}<span class="mvchip">Note</span><input type="text" id="mvnew" placeholder="New property, e.g. Tool" aria-label="Name of a new property"><button class="btn" data-mv="addprop">+ Add a property</button></div>`;
+  if(!L.length)h+=`<p class="empty">Nothing here yet.</p>`;
+  G.forEach(g=>{
+    h+=`<section class="mvg"><h3>${esc(g.list[0].where)}</h3>${g.list.map(e=>{
+      const k=e.kind==="passage"?"p":"i",a=(k==="p"?N[e.id]:A[e.id])||{},w=whoOf(e.it),wd=WHO.find(x=>x[0]===w),f=e.it.fields||{};
+      const body=e.kind==="passage"?`“${e.quote}”`:e.it.kind==="step"?(f.d||""):e.it.short?"":textOf(e.it);
+      return `<div class="mvr"${wd?` style="--c:${wd[2]}"`:""}><div><button class="go" data-mv="go" data-k="${k}" data-id="${esc(e.id)}">${esc(e.it.short||f.n||e.label)}</button>${body?`<span class="d">${esc(body)}</span>`:""}<span class="wh">${esc(e.kind==="passage"?"Passage in "+e.label:e.label)}${wd?" · "+esc(wd[1]):""}</span></div>${notes?`<div class="mvf"><label>Owner<input type="text" list="owners" data-k="${k}" data-fid="${esc(e.id)}" data-f="owner" value="${esc(a.owner||"")}"></label>${props().map(p=>`<label>${esc(p.name)}<input type="text" data-prop="${esc(p.id)}" data-pk="${k}" data-pfid="${esc(e.id)}" value="${esc((a.props||{})[p.id]||"")}"></label>`).join("")}<label class="wide">Note<input type="text" data-k="${k}" data-fid="${esc(e.id)}" data-f="note" value="${esc(a.note||"")}"></label></div>`:""}</div>`}).join("")}</section>`});
+  return h+`</div>`;
+}
+function addProp(){const el=$("mvnew"),name=(el&&el.value||"").trim();if(!name){if(el)el.focus();return}if(!props().some(p=>p.name.toLowerCase()===name.toLowerCase())){C.props=[...props(),{id:uid("pr"),name}];setCfg()}paint(true);const n=document.querySelector(".mvf input[data-prop]");if(n)n.focus()}
+$("doc").addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-mv]");if(!b)return;const a=b.dataset.mv;
+  if(a==="back"){ui.mapView=false;paint(true);scrollTo(0,0)}
+  else if(a==="key"){ui.map={...ui.map,by:b.dataset.by,q:"",tag:b.dataset.v};keepUi();paintPanel(true);paint(true)}
+  else if(a==="addprop")addProp();
+  else if(a==="delprop"){C.props=props().filter(p=>p.id!==b.dataset.id);setCfg();paint(true)}
+  else if(a==="go"){ui.mapView=false;paint(true);jump(b.dataset.k,b.dataset.id)}
+});
+$("pbody").addEventListener("click",ev=>{if(ev.target.closest('[data-mv="open"]')){ui.mapView=true;paint(true);scrollTo(0,0)}});
+$("doc").addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="mvnew"){ev.preventDefault();addProp()}});
+$("doc").addEventListener("input",ev=>{
+  const t=ev.target;
+  if(t.dataset.prop){const k=t.dataset.pk,id=t.dataset.pfid,cur=((k==="p"?N[id]:A[id])||{}).props||{};setAnn(k,id,{props:{...cur,[t.dataset.prop]:t.value}});return}
+  if(t.id==="mvq"){
+    const q=t.value,ql=q.trim().toLowerCase(),hit=ql.length>=3?mapKeys().find(k=>k.label.toLowerCase().includes(ql)):null;
+    ui.map=hit?{...ui.map,by:hit.by,tag:hit.v,q:""}:{...ui.map,by:"keyword",q};keepUi();
+    clearTimeout(renderMapView.t);renderMapView.t=setTimeout(()=>{paintPanel(true);paint(true);const n=$("mvq");if(n){n.value=q;n.focus();n.setSelectionRange(q.length,q.length)}},350);
+  }
+});
+
+/* ---------- your plan: pick modules, set the order, jump to one ---------- */
+function planIds(){const M=mods(),o=C.planOrder||[],r=s=>{const i=o.indexOf(s.id);return i<0?1000+M.indexOf(s):i};return M.filter(s=>inScope(s.id)).sort((a,b)=>r(a)-r(b)).map(s=>s.id)}
+function paintRail(){
+  const r=$("rail");if(!r)return;
+  if(!content||client()||hid("scope")||!mods().length){r.hidden=true;r.innerHTML="";return}
+  const M=mods(),P=planIds(),by=id=>M.find(s=>s.id===id),rest=M.filter(s=>!P.includes(s.id)),T=(content.sections||[]).filter(isText);
+  const st=s=>({later:"Later",out:"Not now"})[(SC[s.id]||{}).state]||"";
+  r.hidden=false;
+  r.innerHTML=`<h2>Your plan</h2><p>Pick modules and set the order. Picked means in scope, and it is the starting plan on the client page.</p>
+<ol class="plan">${P.map((id,i)=>{const s=by(id);return `<li class="on"><span class="rank">${i+1}</span><button class="nm" data-toc="${esc(id)}">${esc(s.name||"Untitled")}</button><span class="btns"><button data-plan="up" data-id="${esc(id)}"${i?"":" disabled"} aria-label="Move up: ${esc(s.name)}">↑</button><button data-plan="down" data-id="${esc(id)}"${i<P.length-1?"":" disabled"} aria-label="Move down: ${esc(s.name)}">↓</button><button data-plan="remove" data-id="${esc(id)}" aria-label="Remove from the plan: ${esc(s.name)}">×</button></span></li>`}).join("")}</ol>
+${rest.length?`<div class="sub">Not picked</div><ul class="plan">${rest.map(s=>`<li class="off"><span></span><button class="nm" data-toc="${esc(s.id)}">${esc(s.name||"Untitled")}${st(s)?`<small>${st(s)}</small>`:""}</button><span class="btns"><button data-plan="add" data-id="${esc(s.id)}" aria-label="Add to the plan: ${esc(s.name)}">+</button></span></li>`).join("")}</ul>`:""}
+<p class="count">${P.length} of ${M.length} modules picked</p>
+${T.length?`<div class="sub">Other sections</div><ul class="plan">${T.map(s=>`<li class="off"><span></span><button class="nm" data-toc="${esc(s.id)}">${esc(s.name||"Untitled")}</button><span></span></li>`).join("")}</ul>`:""}`;
+}
+$("rail").addEventListener("click",ev=>{
+  if(ev.target.closest("[data-toc]")&&ui.mapView){ui.mapView=false;paint(true)}   // the document's own handler then scrolls to it
+  const b=ev.target.closest("[data-plan]");if(!b)return;
+  const id=b.dataset.id,a=b.dataset.plan,P=planIds(),i=P.indexOf(id);
+  if(a==="add"){if((SC[id]||{}).state!=="in")setScope(id,"in");C.planOrder=[...P.filter(x=>x!==id),id]}
+  else if(a==="remove"){if((SC[id]||{}).state==="in")setScope(id,"in");C.planOrder=P.filter(x=>x!==id)}
+  else{const j=i+(a==="up"?-1:1);if(i<0||j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];C.planOrder=P}
+  setCfg();repaint();
+});
+document.addEventListener("click",ev=>{if(!ev.target.closest("[data-runall]"))return;const S=shutSet(),all=mods().every(s=>S.has(s.id));mods().forEach(s=>all?S.delete(s.id):S.add(s.id));keepShut();paint(true)});
 
 /* ---------- flow map fields ---------- */
 $("pbody").addEventListener("change",ev=>{
