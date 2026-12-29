@@ -138,6 +138,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
 /* tabs: soft sand, not a black pill */
 .cp-tabs button[aria-selected=true],.cp-tabs button[aria-selected=true]:hover{background:#e8d9c4;color:#12100f}
+
+/* tabs: the same underline tabs as the hand-built briefs */
+.cp-tabs{gap:4px;padding:6px 0 0;margin-bottom:44px;border-bottom:1px solid var(--line)}
+.cp-tabs button,.cp-tabs .cp-tablink{border-radius:0;padding:12px 14px;min-height:44px;background:none;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.cp-tabs button[aria-selected=true],.cp-tabs button[aria-selected=true]:hover{background:none;color:var(--ink);border-bottom-color:var(--accent)}
+.cp-wrap.cp-locked{max-width:1240px}
+.cp-wrap.cp-locked #tw-full{max-width:900px}
+.yp-close .cp-field{max-width:none}
+.yp-close input,.yp-close textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
+.yp-close textarea{min-height:110px}
+.yp-close .cp-cta{align-self:flex-start;border-radius:999px;padding:12px 22px;background:#12100f;color:#f0e6d3}
+@media (prefers-color-scheme:dark){.yp-close .cp-cta{background:#e8d9c4;color:#12100f}}
 </style>
 </head>
 <body>

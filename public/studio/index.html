@@ -480,6 +480,112 @@ body.present #stickies{display:none}
 .planpage .ret .amt small{display:block;margin-top:2px}
 .planpage .ret .md{font-size:.95rem;margin-top:8px}
 .planpage .ret:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* ===== Your plan (locked). Built from the same type and palette as the proposal, with one accent per module. ===== */
+.yp{display:flex;flex-direction:column;gap:96px;--sand:#e8d9c4;--char:#12100f}
+.yp h1{font-size:clamp(3.4rem,9vw,6.5rem);letter-spacing:-.045em;line-height:.9;font-weight:700}
+.yp-sec>h2,.yp-close h2{font-size:clamp(1.9rem,3.4vw,2.6rem);letter-spacing:-.025em;line-height:1.05}
+.yp-hero{display:flex;flex-direction:column;gap:26px}
+.yp-for{font-size:.9rem;color:var(--muted);font-weight:600}
+.yp-lede{font-family:var(--display);font-size:clamp(1.25rem,2.2vw,1.6rem);font-weight:500;max-width:34ch;line-height:1.25}
+.yp-later{max-width:62ch;color:var(--muted)}
+.yp-picks{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.yp-picks li{background:color-mix(in srgb,var(--mc) 20%,var(--surface));padding:26px 26px 30px;display:flex;flex-direction:column;gap:38px;min-height:250px;justify-content:space-between;border-top:10px solid var(--mc)}
+.yp-picks .n{font-family:var(--display);font-weight:700;font-size:6.5rem;line-height:.72;letter-spacing:-.06em;color:color-mix(in srgb,var(--mc) 72%,var(--ink))}
+.yp-picks h2{font-size:1.55rem;letter-spacing:-.02em;margin-bottom:8px}
+.yp-picks p{max-width:30ch}
+.yp-sec{display:flex;flex-direction:column;gap:24px}
+.yp-sub{color:var(--muted);margin-top:-12px}
+.yp-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px 4px}
+.yp-lanes{border-collapse:separate;border-spacing:0 10px;width:100%;min-width:880px;table-layout:fixed}
+.yp-lanes thead th{text-align:left;font-family:var(--display);font-weight:700;font-size:1.05rem;padding:0 8px 2px}
+.yp-lanes thead th:first-child,.yp-lanes tbody th{width:150px}
+.yp-lanes tbody th{text-align:left;vertical-align:top;font-family:var(--display);font-weight:700;font-size:1.1rem;line-height:1.15;padding:18px 12px 18px 20px;background:color-mix(in srgb,var(--mc,var(--line)) 20%,var(--surface));border-radius:16px 0 0 16px;box-shadow:inset 8px 0 0 var(--mc,var(--line))}
+.yp-lanes td{vertical-align:top;padding:12px 6px;background:color-mix(in srgb,var(--mc,var(--line)) 20%,var(--surface))}
+.yp-lanes td:last-child{border-radius:0 16px 16px 0;padding-right:12px}
+.yp-lanes td span{display:block;background:var(--surface);border-radius:9px;padding:8px 12px;margin-bottom:6px;font-size:.92rem;line-height:1.3;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.yp-lanes td span:last-child{margin-bottom:0}
+.yp-lanes td.long span{background:transparent;box-shadow:none;border:2px dashed color-mix(in srgb,var(--mc,var(--muted)) 70%,var(--ink));text-align:center;padding:20px 14px;font-weight:500}
+.yp-lanes tr.plain th,.yp-lanes tr.plain td{background:transparent;box-shadow:none}
+.yp-lanes tr.plain td span{border:1px solid var(--line);box-shadow:none}
+.yp-accs{display:flex;flex-direction:column;gap:14px}
+.yp-acc{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.yp-acc>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto 40px;gap:20px;align-items:center;padding:22px 24px}
+.yp-acc>summary::-webkit-details-marker,.yp-who>summary::-webkit-details-marker{display:none}
+.yp-acc>summary:hover .x{background:var(--ink);color:var(--surface)}
+.yp-acc .n{width:52px;height:52px;border-radius:50%;background:var(--mc);color:var(--char);font-family:var(--display);font-weight:700;font-size:1.4rem;display:grid;place-items:center}
+.yp-acc .t{display:flex;flex-direction:column;gap:4px}
+.yp-acc .t b{font-family:var(--display);font-size:1.5rem;letter-spacing:-.02em;line-height:1.1}
+.yp-acc .t span{max-width:62ch}
+.yp-acc .c{font-size:.9rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.yp-acc .x{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);position:relative;transition:transform .2s,background .15s}
+.yp-acc .x::before,.yp-acc .x::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;background:currentColor}
+.yp-acc .x::after{transform:rotate(90deg);transition:transform .2s}
+.yp-acc[open]>summary .x::after{transform:rotate(0)}
+.yp-acc[open]>summary{border-bottom:1px solid var(--line)}
+.yp-body{padding:30px 24px 32px 96px;display:flex;flex-direction:column;gap:22px}
+.yp-steps{list-style:none;margin:0;padding:0;counter-reset:yp;display:flex;flex-direction:column}
+.yp-steps li{counter-increment:yp;position:relative;display:grid;grid-template-columns:minmax(170px,250px) minmax(0,1fr);gap:4px 28px;padding:0 0 22px 50px}
+.yp-steps li::before{content:counter(yp);position:absolute;left:0;top:-4px;width:32px;height:32px;border-radius:50%;background:var(--mc);color:var(--char);font-family:var(--display);font-weight:700;font-size:.88rem;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.yp-steps li::after{content:"";position:absolute;left:15px;top:30px;bottom:2px;width:2px;background:color-mix(in srgb,var(--mc) 55%,var(--line))}
+.yp-steps li:last-child{padding-bottom:0}.yp-steps li:last-child::after{display:none}
+.yp-steps b{font-weight:600}
+.yp-steps span{max-width:60ch}
+.yp-steps .pl{display:flex;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:4px}
+.yp-after{color:var(--muted);padding-left:50px;max-width:70ch}
+.yp-who{border-top:1px solid var(--line);padding-top:18px}
+.yp-who>summary{cursor:pointer;list-style:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-bottom:0}
+.yp-who[open]>summary{margin-bottom:22px}
+.yp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.yp-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 28px 30px;display:flex;flex-direction:column;gap:16px}
+.yp-card h3{font-size:1.3rem;letter-spacing:-.015em}
+.yp-md{display:flex;flex-direction:column;gap:12px;max-width:72ch}
+.yp-md ul,.yp-md ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.yp-md li{padding-left:4px}
+.yp-cards.checks .yp-md ul{list-style:none;padding-left:0;gap:14px}
+.yp-cards.checks .yp-md li{position:relative;padding-left:34px}
+.yp-cards.checks .yp-md li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border:2px solid var(--ink);border-radius:5px}
+.yp-md .scroller{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.yp-md table{border-collapse:collapse;width:100%;min-width:640px;font-size:.95rem}
+.yp-md th,.yp-md td{text-align:left;vertical-align:top;padding:16px 22px;border-top:1px solid var(--line)}
+.yp-md thead th{border-top:0;font-family:var(--display);font-size:1rem}
+.yp-md tbody td:first-child{font-weight:600}
+.yp-sec:has(>.yp-md>.scroller) .yp-md{max-width:none}
+.yp-price{background:var(--sand);color:var(--char);border-radius:22px;padding:34px 36px;display:flex;flex-direction:column;gap:10px}
+.yp-price p{max-width:none;font-size:1.05rem}
+.yp-price .big{font-family:var(--display);font-size:clamp(1.3rem,2.6vw,1.8rem);font-weight:500;line-height:1}
+.yp-price .big b{font-size:clamp(3rem,8vw,5.2rem);letter-spacing:-.04em;font-weight:700;margin-right:.18em}
+.yp-rets{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;align-items:stretch}
+.yp-ret{position:relative;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 28px 76px;display:flex;flex-direction:column;gap:4px}
+.yp-ret input{position:absolute;opacity:0;pointer-events:none}
+.yp-ret .nm{font-size:1.05rem;margin-bottom:6px}
+.yp-ret .amt{font-family:var(--display);font-weight:700;font-size:2.7rem;letter-spacing:-.035em;line-height:1}
+.yp-ret .per{color:var(--muted);font-size:.92rem;padding-bottom:18px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.yp-ret .yp-md{font-size:.96rem}
+.yp-ret .yp-md p{font-weight:600}
+.yp-ret .pick{position:absolute;left:28px;right:28px;bottom:24px;border:1.5px solid var(--ink);border-radius:999px;text-align:center;padding:8px 12px;font-weight:600;font-size:.92rem}
+.yp-ret .pick::before{content:"Choose this one"}
+.yp-ret:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.yp-ret:has(input:checked) .pick{background:var(--sand);border-color:var(--sand);color:var(--char)}
+.yp-ret:has(input:checked) .pick::before{content:"Chosen"}
+.yp-ret:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.yp-close{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.yp-close>section{background:color-mix(in srgb,var(--sand) 38%,var(--surface));border-radius:22px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.yp-close h2{font-size:1.8rem}
+@media (max-width:720px){
+  .yp{gap:68px}
+  .yp-picks li{min-height:0;gap:22px}.yp-picks .n{font-size:4.6rem}
+  .yp-acc>summary{grid-template-columns:44px minmax(0,1fr) 36px;gap:14px;padding:18px}
+  .yp-acc .n{width:44px;height:44px;font-size:1.2rem}.yp-acc .c{display:none}.yp-acc .x{width:36px;height:36px}
+  .yp-acc .t b{font-size:1.25rem}
+  .yp-body{padding:24px 18px 26px}
+  .yp-steps li{grid-template-columns:minmax(0,1fr);padding-left:46px}.yp-after{padding-left:0}
+  .yp-card,.yp-close>section{padding:22px}.yp-price{padding:26px 22px}
+}
+.yp-picks{gap:0}
+.yp-lanes thead th{text-transform:none;letter-spacing:0;color:var(--ink);background:none;border:0}
+@media (max-width:720px){.yp-acc>summary{align-items:start}}
+@media (prefers-reduced-motion:reduce){.yp-acc .x,.yp-acc .x::after{transition:none}}
 </style>
 </head>
 <body class="work athome">
@@ -1573,31 +1679,48 @@ function weekGrid(W,P){
   const rows=[],cell={};
   W.forEach((w,i)=>w.forEach(l=>{const m=l.match(/^([^:]{1,40}):\s*(.+)$/),r=m?m[1].trim():"",t=m?m[2].trim():l;if(!rows.includes(r))rows.push(r);((cell[r]=cell[r]||[])[i]=cell[r][i]||[]).push(t)}));
   const col=r=>{const k=r.toLowerCase(),i=P.findIndex(s=>{const n=(s.name||"").toLowerCase();return k&&(n.startsWith(k)||k.startsWith(n.split(" ")[0]))});return i<0?"":PCOL[i%PCOL.length]};
-  return `<div class="scroller"><table class="wk"><thead><tr><th></th>${W.map((_,i)=>`<th>Week ${i+1}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{
+  return `<div class="yp-scroll"><table class="yp-lanes"><thead><tr><th></th>${W.map((_,i)=>`<th scope="col">Week ${i+1}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{
     const c=col(r);let tds="";
     for(let i=0;i<W.length;i++){const a=(cell[r]||[])[i]||[];let span=1;while(a.length&&i+span<W.length&&JSON.stringify((cell[r]||[])[i+span]||[])===JSON.stringify(a))span++;
-      tds+=`<td${span>1?` colspan="${span}" class="merge"`:""}>${a.map(t=>`<span class="tag"${c?` style="--mc:${c}"`:""}>${esc(t)}</span>`).join("")}</td>`;i+=span-1}
-    return `<tr><th${c?` style="--mc:${c}"`:""}>${esc(r)}</th>${tds}</tr>`}).join("")}</tbody></table></div>`;
+      tds+=`<td${span>1?` colspan="${span}" class="long"`:""}>${a.map(t=>`<span>${esc(t)}</span>`).join("")}</td>`;i+=span-1}
+    return `<tr${c?` style="--mc:${c}"`:` class="plain"`}><th scope="row">${esc(r)}</th>${tds}</tr>`}).join("")}</tbody></table></div>`;
+}
+// "What it covers" text: an outcome line, a numbered list ("1. **Name.** the rest"), then any closing line.
+function coverHtml(t){
+  const B=String(t||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);let lead="",items=[],after=[];
+  B.forEach(b=>{const L=b.split("\n").map(x=>x.trim()).filter(Boolean);if(L.every(l=>/^\d+[.)]\s+/.test(l)))items=items.concat(L);else if(!items.length&&!lead)lead=b;else after.push(b)});
+  const li=l=>{const s=l.replace(/^\d+[.)]\s+/,""),m=s.match(/^\*\*(.+?)\*\*\s*(.*)$/);if(!m)return `<li><span>${esc(s)}</span></li>`;const rest=m[2].trim();return `<li><b>${esc(m[1].trim().replace(/[.,:]$/,""))}</b><span>${esc(rest.charAt(0).toUpperCase()+rest.slice(1))}</span></li>`};
+  return {lead,html:(items.length?`<ol class="yp-steps">${items.map(li).join("")}</ol>`:"")+after.map(x=>`<p class="yp-after">${esc(x)}</p>`).join("")};
+}
+// text with "## Group" headings becomes one card per group
+function mdCards(t,cls){
+  const s=String(t||"").trim();if(!/^##\s+/m.test(s))return `<div class="yp-md">${mdLite(s)}</div>`;
+  const parts=s.split(/^##\s+/m),intro=parts.shift().trim();
+  return (intro?`<div class="yp-md">${mdLite(intro)}</div>`:"")+`<div class="yp-cards ${cls||""}">${parts.map(x=>{const i=x.indexOf("\n"),ti=(i<0?x:x.slice(0,i)).trim(),bo=i<0?"":x.slice(i+1);return `<article class="yp-card"><h3>${esc(ti)}</h3><div class="yp-md">${mdLite(bo)}</div></article>`}).join("")}</div>`;
 }
 function planHtml(exp){
   const m=content.meta||{},p=pl(),P=planModules(),c=plc(),W=(p.weeks||[]).map(lines),later=mods().filter(s=>!P.includes(s)),why=p.why||{},cov=p.cover||{};
   const cp=it=>{const L=clientProps(it);return L.length?`<span class="pl">${L.map(([k,v])=>`<span><i>${esc(k)}</i> ${esc(v)}</span>`).join("")}</span>`:""};
   const when=p.lockedAt?new Date(p.lockedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
-  const sfx=(v,d)=>esc((v==null||v===""?d:v));
-  let h=`<section id="tw-plan" class="planpage"><header class="hero">${m.forLine?`<div class="for">${esc(m.forLine)}</div>`:""}<h1>Your plan</h1><p class="lede">What we agreed${when?" on "+esc(when):""}: ${P.length===1?"one module":esc(NUMW[P.length]||P.length)+" modules"} to start with, in the order below.</p></header>`;
-  h+=`<section class="pp" id="pp-agreed"><h2>What we picked</h2>${P.map((s,i)=>{const cv=(cov[s.id]||"").trim(),st=s.steps||[],anyP=st.some(x=>BYID[x.id]&&clientProps(BYID[x.id]).length);
-    const steps=st.length?`<details class="steps"${cv?"":" open"}><summary class="sub">${cv?"Who does what, step by step":"What gets done"}<span class="rc"> · ${st.length} step${st.length===1?"":"s"}</span></summary><ol>${st.map(x=>{const it=BYID[x.id];return `<li class="${whoOf(it)||""}"><b>${esc(x.name||"")}</b><span class="d">${esc(x.detail||"")}</span>${it?cp(it):""}</li>`}).join("")}</ol></details>`:"";
-    return `<article class="ppm" style="--mc:${PCOL[i%PCOL.length]}"><h3><span class="rank">${i+1}</span>${esc(s.name||"Untitled")}</h3><p>${esc((why[s.id]||"").trim()||s.headline||"")}</p>${cv?`<details class="cov"><summary class="sub">What it covers</summary><div class="md">${mdLite(cv)}</div></details>`:""}${!cv||anyP?steps:""}</article>`}).join("")}${later.length?`<p>${esc((p.laterNote||"").trim()||"The other modules wait until these are running.")}</p>`:""}</section>`;
-  if(W.some(w=>w.length))h+=`<section class="pp" id="pp-weeks"><h2>How the work runs</h2><p>The fixed build runs for ${esc(NUMW[W.length]||W.length)} week${W.length===1?"":"s"}.</p>${weekGrid(W,P)}</section>`;
+  const sfx=(v,d)=>esc((v==null||v===""?d:v)),mc=i=>PCOL[i%PCOL.length];
+  let h=`<section id="tw-plan" class="yp"><header class="yp-hero">${m.forLine?`<p class="yp-for">${esc(m.forLine)}</p>`:""}<h1>Your plan</h1><p class="yp-lede">${P.length===1?"One module":esc((NUMW[P.length]||String(P.length)).replace(/^./,x=>x.toUpperCase()))+" modules"} to start with, in this order${when?", as agreed on "+esc(when):""}.</p>
+<ol class="yp-picks">${P.map((s,i)=>`<li style="--mc:${mc(i)}"><span class="n" aria-hidden="true">${i+1}</span><div><h2>${esc(s.name||"Untitled")}</h2><p>${esc((why[s.id]||"").trim()||s.headline||"")}</p></div></li>`).join("")}</ol>${later.length?`<p class="yp-later">${esc((p.laterNote||"").trim()||"The other modules wait until these are running.")}</p>`:""}</header>`;
+  if(W.some(w=>w.length))h+=`<section class="yp-sec" id="pp-weeks"><h2>How the work runs</h2><p class="yp-sub">The fixed build runs for ${esc(NUMW[W.length]||W.length)} week${W.length===1?"":"s"}.</p>${weekGrid(W,P)}</section>`;
+  h+=`<section class="yp-sec" id="pp-agreed"><h2>${c.show&&num(c.fixed)?`What ${inr(c.fixed)} covers`:"What each one covers"}</h2><div class="yp-accs">${P.map((s,i)=>{const cv=coverHtml(cov[s.id]),st=s.steps||[],anyP=st.some(x=>BYID[x.id]&&clientProps(BYID[x.id]).length),n=cv.html?(cv.html.match(/<li>/g)||[]).length:st.length;
+    const steps=st.length?`<ol class="yp-steps who">${st.map(x=>{const it=BYID[x.id];return `<li class="${whoOf(it)||""}"><b>${esc(x.name||"")}</b><span>${esc(x.detail||"")}${it?cp(it):""}</span></li>`}).join("")}</ol>`:"";
+    return `<details class="yp-acc" style="--mc:${mc(i)}"><summary><span class="n" aria-hidden="true">${i+1}</span><span class="t"><b>${esc(s.name||"Untitled")}</b><span>${esc(cv.lead||s.headline||"")}</span></span><span class="c">${n} ${cv.html?"thing":"step"}${n===1?"":"s"}</span><i class="x" aria-hidden="true"></i></summary><div class="yp-body">${cv.html||steps}${cv.html&&anyP?`<details class="yp-who"><summary>Who does what, step by step</summary>${steps}</details>`:""}</div></details>`}).join("")}</div></section>`;
   const need=needFromClient(),nd=(p.need||"").trim();
-  if(nd)h+=`<section class="pp" id="pp-need"><h2>${esc((p.needTitle||"").trim()||"What we need from you")}</h2><div class="md">${mdLite(nd)}</div></section>`;
-  else if(need.length)h+=`<section class="pp" id="pp-need"><h2>What we need from you</h2><ul class="plain">${need.map(n=>`<li><b>${esc(n.step)}</b> (${esc(n.mod)}): ${esc(n.v)}</li>`).join("")}</ul></section>`;
+  if(nd)h+=`<section class="yp-sec" id="pp-need"><h2>${esc((p.needTitle||"").trim()||"What we need from you")}</h2>${mdCards(nd,"checks")}</section>`;
+  else if(need.length)h+=`<section class="yp-sec" id="pp-need"><h2>What we need from you</h2><div class="yp-cards checks"><article class="yp-card"><div class="yp-md"><ul>${need.map(n=>`<li><b>${esc(n.step)}</b> (${esc(n.mod)}): ${esc(n.v)}</li>`).join("")}</ul></div></article></div></section>`;
   const R=c.show?(c.rets||[]).filter(r=>(r.name||"").trim()||num(r.monthly)):[],fx=c.show?num(c.fixed):0;
-  if(fx)h+=`<section class="pp" id="pp-cost"><h2>The price</h2><div class="band">${(c.fixedLabel||"").trim()?`<span>${esc(c.fixedLabel.trim())}</span> `:""}<b>${inr(c.fixed)} ${sfx(c.fixedSuffix,"one time")}</b></div>${(c.fixedNote||"").trim()?`<div class="md">${mdLite(c.fixedNote)}</div>`:""}</section>`;
-  (p.sections||[]).filter(s=>(s.title||"").trim()&&(s.body||"").trim()).forEach((s,i)=>h+=`<section class="pp" id="pp-x${i}"><h2>${esc(s.title.trim())}</h2><div class="md">${mdLite(s.body)}</div></section>`);
-  if(R.length)h+=`<section class="pp" id="pp-ret"><h2>${esc((c.retTitle||"").trim()||"After the build: retainer options")}</h2>${(c.retIntro||"").trim()?`<div class="md">${mdLite(c.retIntro)}</div>`:""}<div class="rets">${R.map(r=>{const nm=(r.name||"").trim(),amt=num(r.monthly)?`${inr(r.monthly)} ${sfx(c.retSuffix,"a month")}`:"";return `<label class="cost ret"><input type="radio" name="tw-ret" value="${esc(nm||amt)}" aria-label="Choose ${esc(nm||amt)}">${nm?`<b>${esc(nm)}</b>`:""}${amt?`<span class="amt">${inr(r.monthly)} <small>${sfx(c.retSuffix,"a month")}</small></span>`:""}${(r.desc||"").trim()?`<div class="md">${mdLite(r.desc)}</div>`:""}</label>`}).join("")}</div></section>`;
-  if(lines(p.next).length)h+=`<section class="pp" id="pp-next"><h2>What happens next</h2><div class="md">${mdLite(p.next)}</div></section>`;
-  h+=`<section class="pp" id="pp-go"><h2>Ready to start?</h2></section><section class="pp" id="pp-thread"><h2>Notes and questions</h2></section>`;
+  if(fx)h+=`<section class="yp-sec" id="pp-cost"><h2>The price</h2><div class="yp-price">${(c.fixedLabel||"").trim()?`<p>${esc(c.fixedLabel.trim())}</p>`:""}<p class="big"><b>${inr(c.fixed)}</b> ${sfx(c.fixedSuffix,"one time")}</p></div>${(c.fixedNote||"").trim()?`<div class="yp-md">${mdLite(c.fixedNote)}</div>`:""}</section>`;
+  const X=(p.sections||[]).filter(s=>(s.title||"").trim()&&(s.body||"").trim());
+  if(X.length){const small=X.filter(s=>!/^\|/m.test(s.body)),wide=X.filter(s=>/^\|/m.test(s.body));
+    if(small.length)h+=`<section class="yp-sec" id="pp-x"><div class="yp-cards">${small.map(s=>`<article class="yp-card"><h3>${esc(s.title.trim())}</h3><div class="yp-md">${mdLite(s.body)}</div></article>`).join("")}</div></section>`;
+    wide.forEach((s,i)=>h+=`<section class="yp-sec" id="pp-w${i}"><h2>${esc(s.title.trim())}</h2><div class="yp-md">${mdLite(s.body)}</div></section>`)}
+  if(R.length)h+=`<section class="yp-sec" id="pp-ret"><h2>${esc((c.retTitle||"").trim()||"After the build: retainer options")}</h2>${(c.retIntro||"").trim()?`<div class="yp-md">${mdLite(c.retIntro)}</div>`:""}<div class="yp-rets">${R.map(r=>{const nm=(r.name||"").trim(),amt=num(r.monthly)?`${inr(r.monthly)} ${sfx(c.retSuffix,"a month")}`:"";return `<label class="yp-ret"><input type="radio" name="tw-ret" value="${esc(nm||amt)}" aria-label="Choose ${esc(nm||amt)}">${nm?`<b class="nm">${esc(nm)}</b>`:""}${num(r.monthly)?`<span class="amt">${inr(r.monthly)}</span><span class="per">${sfx(c.retSuffix,"a month")}</span>`:""}${(r.desc||"").trim()?`<div class="yp-md">${mdLite(r.desc)}</div>`:""}<span class="pick" aria-hidden="true"></span></label>`}).join("")}</div></section>`;
+  if(lines(p.next).length)h+=`<section class="yp-sec" id="pp-next"><h2>What happens next</h2><div class="yp-md">${mdLite(p.next)}</div></section>`;
+  h+=`<div class="yp-close"><section id="pp-go"><h2>Ready to start?</h2></section><section id="pp-thread"><h2>Notes and questions</h2></section></div>`;
   return h+`</section>`;
 }
 function pPlan(){
