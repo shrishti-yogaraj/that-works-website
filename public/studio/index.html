@@ -370,6 +370,30 @@ body.client .rail{display:none!important}
 .mvf input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 8px;font-size:16px;width:100%}
 .mvf label.wide{grid-column:1/-1}
 @media (max-width:900px){.mvr{grid-template-columns:minmax(0,1fr)}}
+
+/* "What goes wrong without it" opens and closes too. The whole line is the button. */
+details.fails{display:block}
+details.fails[open]>summary{margin-bottom:8px}
+.steps>summary,.fails>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;margin-top:-8px;border-radius:6px}
+.steps>summary:hover,.fails>summary:hover{color:var(--ink)}
+.fails>summary::-webkit-details-marker{display:none}
+.fails>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 3px 0 2px;transition:transform .15s}
+.fails:not([open])>summary::before{transform:rotate(-45deg);margin-top:0}
+.fails[open]>summary .rc{display:none}
+
+/* Sticky notes: float above the page, drag by the top strip, roll up to a thin bar. Yours only. */
+#stickies{position:fixed;inset:0;pointer-events:none;z-index:60}
+body.present #stickies{display:none}
+.sticky{position:absolute;pointer-events:auto;background:#fdf3a7;color:#2b2610;border-radius:4px;box-shadow:0 6px 22px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.2);display:flex;flex-direction:column;overflow:hidden}
+.sticky .sh{display:flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 8px;background:#f5e36b;cursor:grab;user-select:none;touch-action:none;flex:none}
+.sticky .sh:active{cursor:grabbing}
+.sticky .st{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78rem;font-weight:600;opacity:0}
+.sticky.min .st{opacity:1}
+.sticky .sh button{border:0;background:none;color:inherit;width:22px;height:22px;border-radius:4px;font-size:13px;line-height:1;padding:0;opacity:.65}
+.sticky .sh button:hover{opacity:1;background:rgba(0,0,0,.1)}
+.sticky textarea{border:0;background:transparent;color:inherit;font:inherit;font-size:.95rem;line-height:1.4;padding:8px 10px;resize:both;min-width:160px;min-height:70px;width:240px;height:150px;max-width:90vw;max-height:80vh;outline:none;display:block}
+.sticky.min{width:240px!important}
+.sticky.min textarea{display:none}
 </style>
 </head>
 <body class="work athome">
@@ -379,6 +403,7 @@ body.client .rail{display:none!important}
   <select id="pick" class="doconly" aria-label="Proposal"></select>
   <button id="editb" class="doconly" aria-pressed="false" title="Change the words, steps and modules">Edit content</button>
   <button id="undo" class="doconly" hidden>Undo</button>
+  <button id="stickyb" class="doconly" title="Add a sticky note to yourself. It floats above the page and never reaches the client.">+ Note</button>
   <button id="share" class="doconly" aria-pressed="false" title="Hide private parts while you share your screen">Screen share</button>
   <button id="mode" class="doconly" aria-pressed="false" title="The clean page the client gets">Client view</button>
   <button id="exportb" class="doconly">Export client page</button>
@@ -387,6 +412,7 @@ body.client .rail{display:none!important}
 </div></div>
 <div id="status" class="status">Loading proposals…</div>
 <div id="homev" class="home" hidden></div>
+<div id="stickies" aria-label="Sticky notes"></div>
 <div class="wrap" id="wrap" hidden>
   <nav class="rail" id="rail" aria-label="Your plan" hidden></nav>
   <main class="doc" id="doc"></main>
@@ -839,7 +865,7 @@ function renderDoc(cl,exp){
         h+=`<div class="opt${!cl&&on?" on":""}"><div class="opth"><span class="sub">Optional add-on</span> <b>${e?E(p+"options."+k+".name",o.name,"Name of this add-on"):esc(o.name||"Add-on")}</b>${e?`<span class="tools">${TB("opt-del","✕","Remove this add-on. Its steps go back to the main list",si,k)}</span>`:!cl&&!hid("scope")?`<button class="tb" data-opt="${esc(s.id)}|${esc(o.id)}" aria-pressed="${on}">${on?"Included":"Include"}</button>`:on&&cs()!=="all"?`<span class="chip" style="--t:var(--sys)">Included</span>`:""}</div><ol>${inner}</ol></div>`});
       h+=e?`</div>`:`</details>`;
     }
-    if(fails.length||e)h+=`<div class="fails"><div class="sub">What goes wrong without it</div><ul>${fails.map((f,j)=>{const x=BYID[f.id];return `<li${di(f.id)}>${tx(f.id,"t",f.text,cl,p+"fails."+j+".text","What goes wrong")}${marks(x,cl)}${e?`<span class="tools">${TB("fail-del","✕","Remove this line",si,j)}</span><span class="seen">${E(p+"fails."+j+".seen",f.seen,"Evidence seen on their site (optional)")}</span>`:f.seen?`<span class="seen">${esc(f.seen)}</span>`:""}</li>`}).join("")}</ul>${e?`<button class="add" data-act="fail-add" data-s="${si}">+ Line</button>`:""}</div>`;
+    if(fails.length||e)h+=(e?`<div class="fails"><div class="sub">What goes wrong without it</div>`:`<details class="fails"${cl?" open":` data-fold="${esc(s.id)}"${failOpen().has(s.id)?" open":""}`}><summary class="sub">What goes wrong without it<span class="rc"> · ${fails.length}</span></summary>`)+`<ul>${fails.map((f,j)=>{const x=BYID[f.id];return `<li${di(f.id)}>${tx(f.id,"t",f.text,cl,p+"fails."+j+".text","What goes wrong")}${marks(x,cl)}${e?`<span class="tools">${TB("fail-del","✕","Remove this line",si,j)}</span><span class="seen">${E(p+"fails."+j+".seen",f.seen,"Evidence seen on their site (optional)")}</span>`:f.seen?`<span class="seen">${esc(f.seen)}</span>`:""}</li>`}).join("")}</ul>${e?`<button class="add" data-act="fail-add" data-s="${si}">+ Line</button>`:""}${e?"</div>":"</details>"}`;
     h+=`</section>`;
   });
   if(e)h+=`<div class="row"><button class="btn pri" data-act="mod-add">+ Blank module</button><button class="btn" data-act="text-add">+ Text section (timeline, terms, next step)</button>${Object.keys(LIB).length||Object.keys(P).length>1?`<button class="btn" data-act="mod-fromlib">+ From your library or another proposal</button>`:""}</div>`;
@@ -855,7 +881,7 @@ function paint(force){
   if(mv&&!force&&ae&&$("doc").contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName))return;   // don't pull a field out from under the typist
   const y=scrollY;
   $("doc").innerHTML=mv?renderMapView():renderDoc(client());
-  paintRail();
+  paintRail();paintStickies();
   if(ui.sel&&ui.sel.kind==="item"){const el=document.querySelector(`[data-item="${CSS.escape(ui.sel.id)}"]`);if(el)el.classList.add("sel")}
   scrollTo(0,y);
 }
@@ -1290,6 +1316,35 @@ let SH=null;
 function shutSet(){if(!SH||SH.pid!==pid){let a=[];try{a=JSON.parse(localStorage.getItem("studio-shut:"+pid)||"[]")}catch(e){}SH={pid,set:new Set(a)}}return SH.set}
 const keepShut=()=>{try{localStorage.setItem("studio-shut:"+pid,JSON.stringify([...shutSet()]))}catch(e){}};
 $("doc").addEventListener("toggle",ev=>{const d=ev.target;if(!d.dataset||!d.dataset.run||client())return;const S=shutSet();if(d.open===!S.has(d.dataset.run))return;d.open?S.delete(d.dataset.run):S.add(d.dataset.run);keepShut();const b=document.querySelector("[data-runall]");if(b)b.textContent=mods().every(s=>S.has(s.id))?"Expand all steps":"Collapse all steps"},true);
+
+let FO=null;
+function failOpen(){if(!FO||FO.pid!==pid){let a=[];try{a=JSON.parse(localStorage.getItem("studio-failopen:"+pid)||"[]")}catch(e){}FO={pid,set:new Set(a)}}return FO.set}
+$("doc").addEventListener("toggle",ev=>{const d=ev.target;if(!d.dataset||!d.dataset.fold||client())return;const S=failOpen();d.open?S.add(d.dataset.fold):S.delete(d.dataset.fold);try{localStorage.setItem("studio-failopen:"+pid,JSON.stringify([...S]))}catch(e){}},true);
+
+/* ---------- sticky notes: cfg.stickies = [{id,x,y,w,h,text,min}] for this proposal ---------- */
+const stk=()=>C.stickies||[];
+function paintStickies(force){
+  const L=$("stickies");if(!L)return;
+  if(!force&&(L.contains(document.activeElement)||L.dataset.drag))return;
+  L.innerHTML=content?stk().map(n=>{const x=Math.max(0,Math.min(n.x||0,innerWidth-80)),y=Math.max(56,Math.min(n.y||0,innerHeight-30)),t=(n.text||"").split("\n")[0]||"Note";
+    return `<div class="sticky${n.min?" min":""}" data-sid="${esc(n.id)}" style="left:${x}px;top:${y}px"><div class="sh" title="Drag to move. Double-click to roll up."><span class="st">${esc(t)}</span><button data-sk="min" aria-label="${n.min?"Open this note":"Roll this note up"}">${n.min?"▾":"▴"}</button><button data-sk="del" aria-label="Delete this note">✕</button></div><textarea aria-label="Sticky note" placeholder="Note to self" style="${n.w?`width:${n.w}px;`:""}${n.h?`height:${n.h}px`:""}">${esc(n.text||"")}</textarea></div>`}).join(""):"";
+}
+function setSticky(id,patch,now){C.stickies=stk().map(n=>n.id===id?{...n,...patch}:n);setCfg();if(now)paintStickies(true)}
+$("stickyb").onclick=()=>{const k=stk().length,n={id:uid("sn"),x:Math.max(20,innerWidth-700-k*24),y:90+k*24,text:"",min:false};C.stickies=[...stk(),n];setCfg();paintStickies(true);const t=document.querySelector(`.sticky[data-sid="${n.id}"] textarea`);if(t)t.focus()};
+(L=>{
+  L.addEventListener("input",ev=>{const s=ev.target.closest(".sticky");if(s)setSticky(s.dataset.sid,{text:ev.target.value})});
+  L.addEventListener("click",ev=>{const b=ev.target.closest("[data-sk]"),s=ev.target.closest(".sticky");if(!b||!s)return;const id=s.dataset.sid,n=stk().find(x=>x.id===id);if(!n)return;
+    if(b.dataset.sk==="min")setSticky(id,{min:!n.min},true);
+    else if(!(n.text||"").trim()||confirm("Delete this note?")){C.stickies=stk().filter(x=>x.id!==id);setCfg();paintStickies(true)}});
+  L.addEventListener("dblclick",ev=>{const s=ev.target.closest(".sticky");if(!s||!ev.target.closest(".sh")||ev.target.closest("button"))return;const n=stk().find(x=>x.id===s.dataset.sid);if(n)setSticky(n.id,{min:!n.min},true)});
+  L.addEventListener("pointerdown",ev=>{const hd=ev.target.closest(".sh"),s=ev.target.closest(".sticky");if(!hd||!s||ev.target.closest("button"))return;
+    const r=s.getBoundingClientRect(),dx=ev.clientX-r.left,dy=ev.clientY-r.top;L.dataset.drag="1";hd.setPointerCapture(ev.pointerId);
+    const mv=e=>{s.style.left=Math.max(0,Math.min(e.clientX-dx,innerWidth-80))+"px";s.style.top=Math.max(56,Math.min(e.clientY-dy,innerHeight-30))+"px"};
+    const up=()=>{hd.removeEventListener("pointermove",mv);hd.removeEventListener("pointerup",up);delete L.dataset.drag;setSticky(s.dataset.sid,{x:parseInt(s.style.left),y:parseInt(s.style.top)})};
+    hd.addEventListener("pointermove",mv);hd.addEventListener("pointerup",up)});
+  L.addEventListener("pointerup",ev=>{const t=ev.target;if(t.tagName!=="TEXTAREA")return;const s=t.closest(".sticky"),n=stk().find(x=>x.id===s.dataset.sid);if(n&&(n.w!==t.offsetWidth||n.h!==t.offsetHeight)){s.style.width="auto";setSticky(n.id,{w:t.offsetWidth,h:t.offsetHeight})}});
+})($("stickies"));
+addEventListener("resize",()=>paintStickies());
 
 /* ---------- properties: your own columns on any item (cfg.props, items/{id}.props) ---------- */
 const props=()=>C.props||[];
