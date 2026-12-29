@@ -398,6 +398,7 @@ body.present #stickies{display:none}
 .key button.k{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--bg)}
 .key button.k:hover{border-color:var(--ink)}
 .key button.runall{border:0;background:none}
+.mvr.solo{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body class="work athome">
@@ -1371,15 +1372,15 @@ function renderMapView(){
   const order=["_top",...(content.sections||[]).map(s=>s.id)],G=order.map(sid=>({sid,list:L.filter(e=>e.it.sec.id===sid)})).filter(g=>g.list.length);
   const title=cur?cur.label:m.by==="keyword"?((m.q||"").trim()?`“${m.q.trim()}”`:"Type a word to pull things up"):(BY.find(b=>b[0]===m.by)||["","Map"])[1];
   let h=`<div class="mv">${ownerList()}<div><button class="btn" data-mv="back">← Back to the proposal</button></div>`;
-  h+=`<div><h1>${cur&&cur.c?`<i class="dot" style="--c:${esc(cur.c)}"></i>`:cur&&cur.icon?svg(cur.icon):""}${esc(title)}</h1><p class="note" style="margin-top:8px">${L.length} item${L.length===1?"":"s"} across ${G.length} module${G.length===1?"":"s"}.${notes?" Fill in a property here and it shows under that step in the proposal. Only you see these: they never reach the client page.":""}</p></div>`;
+  h+=`<div><h1>${cur&&cur.c?`<i class="dot" style="--c:${esc(cur.c)}"></i>`:cur&&cur.icon?svg(cur.icon):""}${esc(title)}</h1><p class="note" style="margin-top:8px">${L.length} item${L.length===1?"":"s"} across ${G.length} module${G.length===1?"":"s"}.${notes?" Add a property to fill one in for each step. It then shows under that step in the proposal. Only you see these: they never reach the client page.":""}</p></div>`;
   h+=`<div class="mvbar"><span class="lab">Pull up</span>${K.map(k=>`<button class="tg" style="--t:${esc(k.c||"var(--ink)")}" data-mv="key" data-by="${k.by}" data-v="${esc(k.v)}" aria-pressed="${k===cur}">${k.icon?svg(k.icon):""}${esc(k.label)}</button>`).join("")}<input type="text" id="mvq" value="${esc(m.by==="keyword"?m.q:"")}" placeholder="or type a word, e.g. CRM" aria-label="Pull up by a word"></div>`;
-  if(notes)h+=`<div class="mvbar"><span class="lab">Properties</span><span class="mvchip">Owner</span>${props().map(p=>`<span class="mvchip">${esc(p.name)}<button data-mv="delprop" data-id="${esc(p.id)}" title="Remove this property" aria-label="Remove the property ${esc(p.name)}">✕</button></span>`).join("")}<span class="mvchip">Note</span><input type="text" id="mvnew" placeholder="New property, e.g. Tool" aria-label="Name of a new property"><button class="btn" data-mv="addprop">+ Add a property</button></div>`;
+  if(notes)h+=`<div class="mvbar"><span class="lab">Properties</span>${props().map(p=>`<span class="mvchip">${esc(p.name)}<button data-mv="delprop" data-id="${esc(p.id)}" title="Remove this property" aria-label="Remove the property ${esc(p.name)}">✕</button></span>`).join("")}<input type="text" id="mvnew" placeholder="New property, e.g. Tool" aria-label="Name of a new property"><button class="btn" data-mv="addprop">+ Add a property</button></div>`;
   if(!L.length)h+=`<p class="empty">Nothing here yet.</p>`;
   G.forEach(g=>{
     h+=`<section class="mvg"><h3>${esc(g.list[0].where)}</h3>${g.list.map(e=>{
       const k=e.kind==="passage"?"p":"i",a=(k==="p"?N[e.id]:A[e.id])||{},w=whoOf(e.it),wd=WHO.find(x=>x[0]===w),f=e.it.fields||{};
       const body=e.kind==="passage"?`“${e.quote}”`:e.it.kind==="step"?(f.d||""):e.it.short?"":textOf(e.it);
-      return `<div class="mvr"${wd?` style="--c:${wd[2]}"`:""}><div><button class="go" data-mv="go" data-k="${k}" data-id="${esc(e.id)}">${esc(e.it.short||f.n||e.label)}</button>${body?`<span class="d">${esc(body)}</span>`:""}<span class="wh">${esc(e.kind==="passage"?"Passage in "+e.label:e.label)}${wd?" · "+esc(wd[1]):""}</span></div>${notes?`<div class="mvf"><label>Owner<input type="text" list="owners" data-k="${k}" data-fid="${esc(e.id)}" data-f="owner" value="${esc(a.owner||"")}"></label>${props().map(p=>`<label>${esc(p.name)}<input type="text" data-prop="${esc(p.id)}" data-pk="${k}" data-pfid="${esc(e.id)}" value="${esc((a.props||{})[p.id]||"")}"></label>`).join("")}<label class="wide">Note<input type="text" data-k="${k}" data-fid="${esc(e.id)}" data-f="note" value="${esc(a.note||"")}"></label></div>`:""}</div>`}).join("")}</section>`});
+      return `<div class="mvr${notes&&props().length?"":" solo"}"${wd?` style="--c:${wd[2]}"`:""}><div><button class="go" data-mv="go" data-k="${k}" data-id="${esc(e.id)}">${esc(e.it.short||f.n||e.label)}</button>${body?`<span class="d">${esc(body)}</span>`:""}<span class="wh">${esc(e.kind==="passage"?"Passage in "+e.label:e.label)}${wd?" · "+esc(wd[1]):""}</span></div>${notes&&props().length?`<div class="mvf">${props().map(p=>`<label>${esc(p.name)}<input type="text" data-prop="${esc(p.id)}" data-pk="${k}" data-pfid="${esc(e.id)}" value="${esc((a.props||{})[p.id]||"")}"></label>`).join("")}</div>`:""}</div>`}).join("")}</section>`});
   return h+`</div>`;
 }
 function addProp(){const el=$("mvnew"),name=(el&&el.value||"").trim();if(!name){if(el)el.focus();return}if(!props().some(p=>p.name.toLowerCase()===name.toLowerCase())){C.props=[...props(),{id:uid("pr"),name}];setCfg()}paint(true);const n=document.querySelector(".mvf input[data-prop]");if(n)n.focus()}
