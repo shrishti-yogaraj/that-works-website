@@ -620,7 +620,7 @@ const ICONS={
 const WHO=[["sys","The system does it","var(--sys)"],["sup","The system prepares, a person finishes","var(--sup)"],["per","Needs a person","var(--per)"]];
 const WHOMAP={s:"sys",a:"sup",p:"per"};
 const SW=["#e2572b","#2563eb","#0891b2","#65a30d","#db2777","#475569","#ca8a04","#7c3aed"];
-const BY=[["keyword","Keyword"],["tag","Tag"],["who","Who does it"],["owner","Owner"],["module","Module"],["activity","Activity icon"],["scope","Scope"]];
+const BY=[["keyword","Keyword"],["tag","Tag"],["who","Key"],["owner","Owner"],["module","Module"],["activity","Activity icon"],["scope","Scope"]];
 const HIDE=[["notes","Notes and owners"],["tags","Tags and tagged passages"],["prices","Prices"],["counts","Counts in the key"],["scope","Scope buttons (In scope, Later, Not now)"],["panel","The whole side panel"]];
 const STATUS=["Draft","Sent","In discussion","Won","Lost"];
 const SCOPE=[["in","In scope"],["later","Later"],["out","Not now"]];
@@ -932,10 +932,10 @@ function entHTML(e){
 const ownerList=()=>`<datalist id="owners">${ownerNames().map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
 function pMap(){
   const m=ui.map;
-  let h=ownerList()+`<div><span class="lab">Map by the key</span><div class="row">${WHO.map(w=>`<button class="tg" style="--t:${w[2]}" data-map="who" data-v="${w[0]}" aria-pressed="${!!ui.mapView&&m.by==="who"&&m.tag===w[0]}"><i class="dot" style="--c:${ui.mapView&&m.by==="who"&&m.tag===w[0]?"var(--surface)":w[2]}"></i>${esc(w[1])}</button>`).join("")}</div><p class="note" style="margin-top:6px">Pick one and the page shows only those steps, across every module. You can add your own properties there.</p></div><div><span class="lab">Or map out work by</span><div class="seg">${BY.filter(b=>!(b[0]==="tag"&&hid("tags"))&&!(b[0]==="owner"&&hid("notes"))).map(b=>`<button data-by="${b[0]}" aria-pressed="${m.by===b[0]}">${b[1]}</button>`).join("")}</div></div>`;
+  let h=ownerList()+`<div><span class="lab">Map out work by</span><div class="seg">${BY.filter(b=>!(b[0]==="tag"&&hid("tags"))&&!(b[0]==="owner"&&hid("notes"))).map(b=>`<button data-by="${b[0]}" aria-pressed="${m.by===b[0]}">${b[1]}</button>`).join("")}</div></div>`;
   if(m.by==="keyword")h+=`<div><label for="mapq">Keyword, tag name or phrase</label><input type="text" id="mapq" value="${esc(m.q)}" placeholder="e.g. CRM, report, a tag name"></div>`;
   if(m.by==="tag")h+=`<div><label for="mapt">Which tag</label><select id="mapt"><option value="all">All tags</option>${C.tags.map(t=>`<option value="${esc(t.id)}"${m.tag===t.id?" selected":""}>${esc(t.name)}</option>`).join("")}</select></div>`;
-  if(m.by==="who")h+=`<div><label for="mapt">Show</label><select id="mapt"><option value="all">Everyone</option>${WHO.map(w=>`<option value="${w[0]}"${m.tag===w[0]?" selected":""}>${esc(w[1])}</option>`).join("")}</select></div>`;
+  if(m.by==="who")h+=`<div><label for="mapt">Which part of the key</label><select id="mapt"><option value="all">All of it</option>${WHO.map(w=>`<option value="${w[0]}"${m.tag===w[0]?" selected":""}>${esc(w[1])}</option>`).join("")}</select></div>`;
   if(m.by==="activity")h+=`<div><label for="mapt">Which icon</label><select id="mapt"><option value="all">All icons</option>${Object.keys(ICONS).map(k=>`<option value="${k}"${m.tag===k?" selected":""}>${esc(iconLabel(k))}</option>`).join("")}</select></div>`;
   if(anyScope()&&m.by!=="scope")h+=`<label class="chk"><input type="checkbox" id="scopeonly" ${m.scopeOnly?"checked":""}> Only modules in scope</label>`;
   const G=groupsFor(m),n=G.reduce((s,g)=>s+g.list.length,0);
@@ -1237,7 +1237,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.eff){if(d.open){ui.effOpen=d.dataset.eff;document.querySelectorAll("details.eff[open]").forEach(x=>{if(x!==d)x.open=false})}else if(ui.effOpen===d.dataset.eff)ui.effOpen=null}},true);
 document.addEventListener("change",e=>{
   const t=e.target;
-  if(t.id==="mapt"){ui.map.tag=t.value;keepUi();paintPanel(true);return}
+  if(t.id==="mapt"){ui.map.tag=t.value;keepUi();if(ui.map.by==="who"&&t.value!=="all"&&!client()&&!ui.edit){ui.mapView=true;paint(true);scrollTo(0,0)}else if(ui.mapView)paint(true);paintPanel(true);return}
   if(t.id==="scopeonly"){ui.map.scopeOnly=t.checked;keepUi();paintPanel(true);return}
   if(t.id==="pricing"){ui.pricing=t.checked;keepUi();paint();return}
   if(t.id==="showmarks"){ui.showMarks=t.checked;keepUi();paint();return}
