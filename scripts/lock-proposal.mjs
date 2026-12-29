@@ -92,8 +92,7 @@ const page = `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6f5;--surface:#fff;--ink:#14211f;--muted:#5a6b68;--line:#d9e0de;--accent:#e2572b}
-@media (prefers-color-scheme: dark){:root{--bg:#0f1716;--surface:#172221;--ink:#e9f0ee;--muted:#9bb0ac;--line:#2a3937;--accent:#ff7a4d;color-scheme:dark}}
+:root{--bg:#f7f4ef;--surface:#fff;--ink:#12100f;--muted:#6b635b;--line:#e4ddd2;--accent:#e2572b}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.5}
 form{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
