@@ -270,6 +270,24 @@ h2{font-size:1.7rem;letter-spacing:-.01em}
 .fails ul{list-style:none;margin:0;padding-left:0;max-width:none}
 .fails li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .seen{font-size:.85rem;color:var(--accent);font-weight:600;margin-top:2px}
+
+/* The flow map: how the modules fit together. Drawn from each module's place in the map. */
+.flow{display:flex;flex-direction:column;gap:12px}
+.flow .scroller{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.flow svg{display:block;min-width:720px;width:100%;height:auto}
+.flow .n rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.flow .n.in rect{stroke:var(--sys)} .flow .n.out rect{stroke:var(--accent)} .flow .n.cl rect{stroke:var(--per)}
+.flow .n.hub rect{fill:var(--ink);stroke:var(--ink)} .flow .n.hub text{fill:var(--bg)}
+.flow text{font-family:var(--body);fill:var(--ink);font-size:14px}
+.flow text.s{fill:var(--muted);font-size:12px} .flow .n.hub text.s{fill:var(--line)}
+.flow text.lab{font-size:12px;font-weight:600;letter-spacing:.08em}
+.flow .a{stroke:var(--muted);stroke-width:1.5;fill:none}
+.flow .a.dash{stroke-dasharray:5 5}
+.flow tspan.k{font-family:var(--display);font-weight:700;fill:var(--accent)}
+.flow .n.hub tspan.k{fill:var(--bg)}
+.flow .n.go{cursor:pointer} .flow .n.go:hover rect{stroke-width:2.5} .flow a{text-decoration:none}
+.mapf{display:flex;flex-direction:column;gap:8px}
+.mapf select,.mapf input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:16px}
 </style>
 </head>
 <body class="work athome">
@@ -557,6 +575,52 @@ function moduleMap(cl,exp,shown){
   }
   return h+`</section>`;
 }
+/* ---------- flow map ----------
+   Each module can have a place in the map: section.map = {place, short, sub}.
+   place is one of PLACES; short is a shorter name for the box; sub is a one-line caption.
+   Two notes for the whole map sit in meta.map = {loop, landingNote}. The arrows follow
+   from the places, so nothing is positioned by hand. */
+const PLACES=[["source","Inbound: the buyer starts"],["landing","Where inbound routes land"],["hub","Where every route ends"],["outbound","Outbound: you start"],["after","Existing clients"]];
+const NUMW=["","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+function flowMap(cl,exp,shown){
+  const all=shown.filter(s=>!isText(s)),M=all.filter(s=>s.map&&PLACES.some(p=>p[0]===s.map.place));
+  if(M.length<2||!M.some(s=>s.map.place==="hub"))return"";
+  const notes=(content.meta||{}).map||{},at=p=>M.filter(s=>s.map.place===p);
+  const src=at("source"),land=at("landing"),hub=at("hub"),out=at("outbound"),aft=at("after");
+  let g="",arrows="";const A=(d,dash)=>arrows+=`<path class="a${dash?" dash":""}" marker-end="url(#fah)" d="${d}"/>`;
+  const fit=(t,px,room)=>t.length*px>room?` textLength="${Math.round(room)}" lengthAdjust="spacingAndGlyphs"`:"";
+  const box=(s,x,y,w,hh,cls)=>{
+    const big=hh>44,pad=big?14:12,name=s.id?(s.map.short||s.name||"Untitled"):s.name,sub=s.id?s.map.sub:"",num=s.id&&s.n?String(s.n):"";
+    const inner=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${big?10:9}"/>`+(s.id?`<text x="${x+pad}" y="${y+(sub?hh/2-6:hh/2+5)}"${fit((num?num+" ":"")+name,6.9,w-pad*2)}>${num?`<tspan class="k">${esc(num)}</tspan> `:""}${esc(name)}</text>`:`<text text-anchor="middle" x="${x+w/2}" y="${y+hh/2+5}">${esc(name)}</text>`)+(sub?`<text class="s" x="${x+pad}" y="${y+hh/2+16}"${fit(sub,5.6,w-pad*2)}>${esc(sub)}</text>`:"");
+    g+=!s.id?`<g class="n">${inner}</g>`:exp?`<a href="#sec-${esc(s.id)}"><g class="n go ${cls}">${inner}</g></a>`:`<g class="n go ${cls}" data-toc="${esc(s.id)}">${inner}</g>`;
+    return {x,y,w,h:hh,cx:x+w/2,cy:y+hh/2,r:x+w,b:y+hh}};
+  const lab=(t,x,y,c)=>g+=`<text class="lab" x="${x}" y="${y}" style="fill:var(--${c})">${esc(t.toUpperCase())}</text>`;
+  const top=notes.loop?50:30;
+  const S=src.map((s,i)=>box(s,20,top+i*50,190,40,"in")),srcB=S.length?S[S.length-1].b:top;
+  if(S.length)lab("Inbound · the buyer starts",56,top-10,"sys");
+  const mid=S.length?(S[0].y+srcB)/2:top+60;
+  const L=land.map((s,i)=>box(s,290,mid-land.length*40+i*80+5,160,70,"in"));
+  const lowY=Math.max(srcB,L.length?L[L.length-1].b:0)+(out.length||aft.length?65:0);
+  const O=out.map((s,i)=>box(s,20,lowY+i*66,430,56,"out"));
+  if(O.length)lab("Outbound · you start",20,lowY-10,"accent");
+  const hubCy=O.length&&S.length?(mid+O[0].cy)/2-20:O.length?O[0].cy-110:mid;
+  const H=hub.map((s,i)=>box(s,560,Math.max(top,hubCy-hub.length*40+i*80+5),180,70,"hub")),hc=H[0];
+  const C=box({name:notes.outcome||"Client"},820,hc.cy-28,100,56,"");
+  const aftY=Math.max(lowY,C.b+67);
+  const F=aft.map((s,i)=>box(s,700,aftY+i*66,280,56,"cl"));
+  if(F.length)lab("Existing clients",700,aftY-10,"per");
+  const into=L.length?L[0]:hc;
+  S.forEach((s,i)=>{const ty=into.y+into.h*(i+1)/(S.length+1),k=(s.r+into.x)/2;A(`M${s.r} ${s.cy}C${k} ${s.cy} ${k} ${ty} ${into.x-2} ${ty}`)});
+  L.forEach(l=>A(`M${l.r} ${l.cy}C${l.r+65} ${l.cy} ${hc.x-65} ${hc.y+25} ${hc.x-2} ${hc.y+25}`));
+  O.forEach(o=>A(`M${o.r} ${o.cy}C${o.r+70} ${o.cy} ${hc.x-65} ${hc.b-23} ${hc.x-2} ${hc.b-23}`));
+  if(L.length&&O.length){const l=L[L.length-1];A(`M${l.cx} ${O[0].y}V${l.b+2}`,1);String(notes.landingNote||"").match(/\S.{0,24}(?=\s|$)/g)?.slice(0,3).forEach((t,i)=>g+=`<text class="s" x="${l.cx+10}" y="${(O[0].y+l.b)/2-4+i*16}">${esc(t.trim())}</text>`)}
+  A(`M${hc.r} ${hc.cy}H${C.x-2}`);
+  if(F.length){A(`M${C.cx} ${C.b}V${F[0].y-2}`);A(`M${F[0].x} ${F[0].cy}C${F[0].x-40} ${F[0].cy} ${hc.cx} ${F[0].cy-33} ${hc.cx} ${hc.b+2}`)}
+  if(S.length&&notes.loop){A(`M${C.cx} ${C.y}V22H40V${S[0].y-2}`,1);g+=`<text class="s" x="420" y="14">${esc(notes.loop)}</text>`}
+  const bottom=Math.max(srcB,C.b,...[...L,...O,...H,...F].map(b=>b.b))+20;
+  const n=M.length===all.length&&NUMW[all.length]?NUMW[all.length]+" ":"";
+  return `<section class="flow" aria-label="How the modules fit together"><h2>How the ${n}modules fit together</h2><div class="scroller"><svg viewBox="0 0 1000 ${bottom}" role="img" aria-label="Map of how the modules fit together. ${esc(PLACES.map(([k,l])=>at(k).length?l+": "+at(k).map(s=>s.name).join(", ")+".":"").filter(Boolean).join(" "))}"><defs><marker id="fah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>${g}${arrows}</svg></div><p class="note">Select any box to jump to that module.</p></section>`;
+}
 const links=()=>[["about","About us"],["blog","Blog"],["cases","Case studies"]].map(([k,l])=>[l,((G.links||{})[k]||"").trim()]).filter(x=>/^https:\/\//i.test(x[1]));
 async function freeze(id,reason){const b=`proposals/${id}`;try{const cfg=await Store.getDoc(b+"/cfg/main")||{};await Store.set(`${b}/versions/v${Date.now()}`,{at:new Date().toISOString(),reason,content:clone(P[id]),scope:await Store.getCollection(b+"/scope"),prices:await Store.getCollection(b+"/prices"),quote:cfg.quote||null})}catch(e){err(e)}}
 const anyScope=()=>Object.values(SC).some(s=>s.state);
@@ -654,8 +718,9 @@ function renderDoc(cl,exp){
   const shown=S.filter(s=>!(onlyIn&&!isText(s)&&!inScope(s.id)));
   {const D=content.deck||[];if(D.length||e){h+=`<section class="deck" aria-label="Our understanding of your business"><div class="sub">${e?E("meta.deckTitle",m.deckTitle,"Heading for this part (default: Our understanding of your business)"):esc(m.deckTitle||"Our understanding of your business")}</div>${D.map((d,i)=>`<article class="slide"><span class="sn">${i+1} / ${D.length}</span>${e?`<h3>${E("deck."+i+".title",d.title,"One big statement about their business")}<span class="tools">${TB("deck-up","↑","Move up","",i)}${TB("deck-down","↓","Move down","",i)}${TB("deck-del","✕","Remove this slide","",i)}</span></h3><div class="sb">${E("deck."+i+".body",d.body,"The detail behind it: what we found, numbers, why it matters. Enter for a new line.",1)}</div>`:`<h3>${esc(d.title||"")}</h3>${d.body?`<div class="sb">${esc(d.body)}</div>`:""}`}</article>`).join("")}${e?`<button class="add" data-act="deck-add">+ Slide</button><p class="note">These big slides sit before the modules: what we worked out about their business from our own research. Leave empty to skip.</p>`:""}</section>`}}
   if(!e&&shown.length>=4)h+=`<nav class="toc" aria-label="Contents">${shown.map(s=>{const t=`${s.n?esc(s.n)+". ":""}${esc(s.name||"Untitled")}`,st=(SC[s.id]||{}).state;return exp?`<a href="#sec-${esc(s.id)}">${t}</a>`:`<button data-toc="${esc(s.id)}"${!cl&&st?` class="sc-${st}"`:""}>${t}</button>`}).join("")}</nav>`;
-  if(!e)h+=moduleMap(cl,exp,shown);
-  h+=`</header>`+keyBar(cl);
+  const fm=e?"":flowMap(cl,exp,shown);
+  if(!e&&!fm)h+=moduleMap(cl,exp,shown);
+  h+=`</header>`+fm+keyBar(cl);
   S.forEach((s,si)=>{
     if(onlyIn&&!isText(s)&&!inScope(s.id))return;
     const st8=(SC[s.id]||{}).state,p=`sections.${si}.`;
@@ -784,6 +849,8 @@ function pItem(){
   if(!hid("notes"))h+=`<div><label for="f-owner">Owner</label><input type="text" list="owners" id="f-owner" data-k="${path}" data-fid="${esc(s.id)}" data-f="owner" value="${esc(a.owner||"")}" placeholder="Who does this"></div><div><label for="f-note">Note</label><textarea id="f-note" data-k="${path}" data-fid="${esc(s.id)}" data-f="note" placeholder="${it.kind==="module"?"What the client said about this module, decisions, open points":""}">${esc(a.note||"")}</textarea></div>`;
   if(!isP&&(it.kind==="step"||(it.kind==="module"&&!isText(it.sec)))&&!hid("notes")&&!hid("prices"))h+=`<div><span class="lab">${it.kind==="step"?"Our effort for this step":"Extra effort not tied to a step"} (only you see this)</span><div class="pg">${[["build","Hours to build"],["run","Hours a month to run"]].map(([k,l])=>`<label>${l}<input type="number" min="0" step="0.5" inputmode="decimal" data-k="i" data-fid="${esc(it.id)}" data-f="${k}" value="${esc(a[k]??"")}"></label>`).join("")}</div></div>`;
   if(!isP&&it.kind==="module"&&!isText(it.sec)&&mods().length>1)h+=`<div><span class="lab">Needs these modules first</span><div class="row">${mods().filter(x=>x.id!==it.sec.id).map(x=>`<button class="tg" style="--t:var(--ink)" data-need="${esc(x.id)}" aria-pressed="${(it.sec.needs||[]).includes(x.id)}">${esc(x.n)}. ${esc(x.name||"Untitled")}</button>`).join("")}</div></div>`;
+  if(!isP&&it.kind==="module"&&!isText(it.sec)){const m=it.sec.map||{};h+=`<div class="mapf"><span class="lab">Place in the flow map</span><select data-mapf="place" aria-label="Place in the flow map"><option value="">Not on the map</option>${PLACES.map(([k,l])=>`<option value="${k}"${m.place===k?" selected":""}>${l}</option>`).join("")}</select><input type="text" data-mapf="short" value="${esc(m.short||"")}" placeholder="Short name for the box (optional)" aria-label="Short name for the box"><input type="text" data-mapf="sub" value="${esc(m.sub||"")}" placeholder="One-line caption (optional)" aria-label="One-line caption"><p class="note">The map draws itself once one module is set as "Where every route ends".</p></div>`}
+  if(!isP&&it.kind==="proposal"){const m=(content.meta||{}).map||{};h+=`<div class="mapf"><span class="lab">Notes on the flow map</span><input type="text" data-mapn="loop" value="${esc(m.loop||"")}" placeholder="Loop from client back to the start, e.g. Happy clients refer others" aria-label="Note on the loop from client back to the start"><input type="text" data-mapn="landingNote" value="${esc(m.landingNote||"")}" placeholder="Note on the dashed link from outbound to where routes land" aria-label="Note on the dashed link"></div>`}
   if(isP)h+=`<div><button class="btn" id="delp">Remove this passage</button></div>`;
   return h;
 }
@@ -1130,6 +1197,15 @@ async function exportClient(){
   const btns=[["Copy HTML",b=>copy($("dlgx").value,b)],["Download .html",async b=>{try{b.textContent=await Store.download((pid||"proposal")+"-client.html",html)?"Downloaded":"Download isn't available here"}catch(e){b.textContent="Download declined"}}],["Close",()=>$("dlg").close()]];
   showDlg("Client page",`A clean page with no notes, owners, effort hours or internal tags.${ui.pricing?" Prices are included because \"Show prices\" is on.":" Prices are left out because \"Show prices\" is off."}${C.clientScope==="in"&&anyScope()?" Only modules in scope are included.":""}`,html,btns);
 }
+
+/* ---------- flow map fields ---------- */
+$("pbody").addEventListener("change",ev=>{
+  const t=ev.target,f=t.dataset&&(t.dataset.mapf||t.dataset.mapn);if(!f||!ui.sel||!content)return;
+  const v=t.value.trim(),put=(o)=>{const m={...(o||{})};if(v)m[f]=v;else delete m[f];return Object.keys(m).length?m:undefined};
+  if(t.dataset.mapf){const it=BYID[ui.sel.id];if(!it||!it.sec)return;hist();const m=put(it.sec.map);if(m)it.sec.map=m;else delete it.sec.map}
+  else{hist();content.meta=content.meta||{};const m=put(content.meta.map);if(m)content.meta.map=m;else delete content.meta.map}
+  saveContent();paint();
+});
 
 /* ---------- boot ---------- */
 const kt=()=>document.documentElement.style.setProperty("--keytop",(innerWidth>640?document.querySelector(".bar").offsetHeight:0)+"px");kt();addEventListener("resize",kt);new ResizeObserver(kt).observe(document.querySelector(".bar"));
