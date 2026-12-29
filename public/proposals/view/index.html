@@ -232,6 +232,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     full.addEventListener("click",function(e){var a=e.target.closest('a[href^="#sec-"]');if(a){var s=document.getElementById(a.getAttribute("href").slice(1));if(s){e.preventDefault();s.scrollIntoView()}}});
 
     var RET="twc-ret:"+slug,NAME="twc-name:"+slug;
+    Array.prototype.forEach.call(planEl.querySelectorAll('.yp-ck input'),function(c){var k="twc-ck:"+slug+":"+c.getAttribute("data-k");try{c.checked=localStorage.getItem(k)==="1"}catch(e){}c.addEventListener("change",function(){try{localStorage.setItem(k,c.checked?"1":"")}catch(e){}})});
     Array.prototype.forEach.call(planEl.querySelectorAll('input[name="tw-ret"]'),function(r){if(r.value===get(RET))r.checked=true;r.addEventListener("change",function(){put(RET,r.value)})});
     var chosen=function(){var r=planEl.querySelector('input[name="tw-ret"]:checked');return r?r.value:""};
 

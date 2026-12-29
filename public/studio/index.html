@@ -585,6 +585,40 @@ body.present #stickies{display:none}
 .yp-picks{gap:0}
 .yp-lanes thead th{text-transform:none;letter-spacing:0;color:var(--ink);background:none;border:0}
 @media (max-width:720px){.yp-acc>summary{align-items:start}}
+/* round 2 */
+.yp-acc .n{background:transparent;border:5px solid var(--mc);color:var(--ink);font-size:1.25rem}
+.yp-acc .t span{max-width:none}
+.yp-steps li::before{background:var(--surface);border:3px solid var(--mc);color:var(--ink);box-sizing:border-box}
+.yp-sec>.yp-sub{margin-top:-12px}
+.yp-need{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0}
+.yp-ng{padding:6px 32px 6px 0;margin-right:32px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.yp-ng:last-child{border-right:0;margin-right:0;padding-right:0}
+.yp-ng h3{font-size:1.3rem;letter-spacing:-.015em;padding-bottom:12px;border-bottom:5px solid var(--mc);align-self:flex-start;margin-bottom:4px}
+.yp-ck{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;cursor:pointer;align-items:start;position:relative}
+.yp-ck input{position:absolute;opacity:0;pointer-events:none}
+.yp-ck .bx{width:26px;height:26px;border-radius:8px;border:3px solid var(--mc);position:relative;transition:background .15s;box-sizing:border-box}
+.yp-ck .bx::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #12100f;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .15s}
+.yp-ck input:checked+.bx{background:var(--mc)}
+.yp-ck input:checked+.bx::after{transform:rotate(45deg) scale(1)}
+.yp-ck input:focus-visible+.bx{outline:2px solid var(--accent);outline-offset:2px}
+.yp-ck .tx{display:flex;flex-direction:column;gap:2px}
+.yp-ck b{font-weight:600;font-size:1.05rem;line-height:1.3}
+.yp-ck small{font-size:.86rem;color:var(--muted);line-height:1.4}
+.yp-ck:has(input:checked) b{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.yp-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 56px}
+.yp-pair article{border-top:8px solid var(--mc);padding-top:22px;display:flex;flex-direction:column;gap:16px}
+.yp-pair h3{font-size:1.5rem;letter-spacing:-.02em}
+.yp-pair .yp-md ul{list-style:none;padding-left:0;gap:0}
+.yp-pair .yp-md li{position:relative;padding:13px 0 13px 38px;border-top:1px solid var(--line)}
+.yp-pair .yp-md li:first-child{border-top:0}
+.yp-pair .yp-md li::before{content:"";position:absolute;left:0;top:15px;width:22px;height:22px;border-radius:50%;background:var(--mc)}
+.yp-pair .yes .yp-md li::after{content:"";position:absolute;left:8px;top:19px;width:5px;height:10px;border:solid #12100f;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.yp-pair .no .yp-md li::after{content:"";position:absolute;left:6px;top:25px;width:10px;height:2.5px;background:#12100f}
+.yp-price{position:relative;overflow:hidden;padding-top:50px}
+.yp-price::before{content:"";position:absolute;inset:0 0 auto 0;height:14px;background:linear-gradient(90deg,#ff5c00 0 33.34%,#c4b5fd 33.34% 66.67%,#fbbf24 66.67%)}
+.yp-md thead th{background:color-mix(in srgb,var(--sand) 60%,var(--surface));text-transform:none;letter-spacing:0;color:var(--ink)}
+.yp-md tbody td:first-child{box-shadow:inset 6px 0 0 #c4b5fd}
+@media (max-width:720px){.yp-ng{border-right:0;margin-right:0;padding:0 0 28px}.yp-pair{gap:40px}}
 @media (prefers-reduced-motion:reduce){.yp-acc .x,.yp-acc .x::after{transition:none}}
 </style>
 </head>
@@ -1698,6 +1732,13 @@ function mdCards(t,cls){
   const parts=s.split(/^##\s+/m),intro=parts.shift().trim();
   return (intro?`<div class="yp-md">${mdLite(intro)}</div>`:"")+`<div class="yp-cards ${cls||""}">${parts.map(x=>{const i=x.indexOf("\n"),ti=(i<0?x:x.slice(0,i)).trim(),bo=i<0?"":x.slice(i+1);return `<article class="yp-card"><h3>${esc(ti)}</h3><div class="yp-md">${mdLite(bo)}</div></article>`}).join("")}</div>`;
 }
+// "What we need": "## Group" then "- **Thing** short note". Each thing is a tick box the client can tick off.
+function needHtml(t){
+  const parts=String(t||"").trim().split(/^##\s+/m),intro=parts.shift().trim();
+  if(!parts.length)return mdCards(t,"checks");
+  return (intro?`<p class="yp-sub">${esc(intro)}</p>`:"")+`<div class="yp-need">${parts.map((x,g)=>{const i=x.indexOf("\n"),ti=(i<0?x:x.slice(0,i)).trim(),L=(i<0?"":x.slice(i+1)).split("\n").map(l=>l.trim()).filter(l=>/^[-*]\s+/.test(l)).map(l=>l.replace(/^[-*]\s+/,""));
+    return `<div class="yp-ng" style="--mc:${PCOL[g%PCOL.length]}"><h3>${esc(ti)}</h3>${L.map(l=>{const m=l.match(/^\*\*(.+?)\*\*\s*(.*)$/),a=(m?m[1]:l).trim().replace(/[.,:]$/,""),b=m?m[2].trim():"";return `<label class="yp-ck"><input type="checkbox" data-k="${esc(a)}"><span class="bx" aria-hidden="true"></span><span class="tx"><b>${esc(a)}</b>${b?`<small>${esc(b.charAt(0).toUpperCase()+b.slice(1))}</small>`:""}</span></label>`}).join("")}</div>`}).join("")}</div>`;
+}
 function planHtml(exp){
   const m=content.meta||{},p=pl(),P=planModules(),c=plc(),W=(p.weeks||[]).map(lines),later=mods().filter(s=>!P.includes(s)),why=p.why||{},cov=p.cover||{};
   const cp=it=>{const L=clientProps(it);return L.length?`<span class="pl">${L.map(([k,v])=>`<span><i>${esc(k)}</i> ${esc(v)}</span>`).join("")}</span>`:""};
@@ -1708,15 +1749,15 @@ function planHtml(exp){
   if(W.some(w=>w.length))h+=`<section class="yp-sec" id="pp-weeks"><h2>How the work runs</h2><p class="yp-sub">The fixed build runs for ${esc(NUMW[W.length]||W.length)} week${W.length===1?"":"s"}.</p>${weekGrid(W,P)}</section>`;
   h+=`<section class="yp-sec" id="pp-agreed"><h2>${c.show&&num(c.fixed)?`What ${inr(c.fixed)} covers`:"What each one covers"}</h2><div class="yp-accs">${P.map((s,i)=>{const cv=coverHtml(cov[s.id]),st=s.steps||[],anyP=st.some(x=>BYID[x.id]&&clientProps(BYID[x.id]).length),n=cv.html?(cv.html.match(/<li>/g)||[]).length:st.length;
     const steps=st.length?`<ol class="yp-steps who">${st.map(x=>{const it=BYID[x.id];return `<li class="${whoOf(it)||""}"><b>${esc(x.name||"")}</b><span>${esc(x.detail||"")}${it?cp(it):""}</span></li>`}).join("")}</ol>`:"";
-    return `<details class="yp-acc" style="--mc:${mc(i)}"><summary><span class="n" aria-hidden="true">${i+1}</span><span class="t"><b>${esc(s.name||"Untitled")}</b><span>${esc(cv.lead||s.headline||"")}</span></span><span class="c">${n} ${cv.html?"thing":"step"}${n===1?"":"s"}</span><i class="x" aria-hidden="true"></i></summary><div class="yp-body">${cv.html||steps}${cv.html&&anyP?`<details class="yp-who"><summary>Who does what, step by step</summary>${steps}</details>`:""}</div></details>`}).join("")}</div></section>`;
+    return `<details class="yp-acc" style="--mc:${mc(i)}"><summary><span class="n" aria-hidden="true">★</span><span class="t"><b>${esc(s.name||"Untitled")}</b><span>${esc(cv.lead||s.headline||"")}</span></span><span class="c">${n} ${cv.html?"thing":"step"}${n===1?"":"s"}</span><i class="x" aria-hidden="true"></i></summary><div class="yp-body">${cv.html||steps}${cv.html&&anyP?`<details class="yp-who"><summary>Who does what, step by step</summary>${steps}</details>`:""}</div></details>`}).join("")}</div></section>`;
   const need=needFromClient(),nd=(p.need||"").trim();
-  if(nd)h+=`<section class="yp-sec" id="pp-need"><h2>${esc((p.needTitle||"").trim()||"What we need from you")}</h2>${mdCards(nd,"checks")}</section>`;
+  if(nd)h+=`<section class="yp-sec" id="pp-need"><h2>${esc((p.needTitle||"").trim()||"What we need from you")}</h2>${needHtml(nd)}</section>`;
   else if(need.length)h+=`<section class="yp-sec" id="pp-need"><h2>What we need from you</h2><div class="yp-cards checks"><article class="yp-card"><div class="yp-md"><ul>${need.map(n=>`<li><b>${esc(n.step)}</b> (${esc(n.mod)}): ${esc(n.v)}</li>`).join("")}</ul></div></article></div></section>`;
   const R=c.show?(c.rets||[]).filter(r=>(r.name||"").trim()||num(r.monthly)):[],fx=c.show?num(c.fixed):0;
   if(fx)h+=`<section class="yp-sec" id="pp-cost"><h2>The price</h2><div class="yp-price">${(c.fixedLabel||"").trim()?`<p>${esc(c.fixedLabel.trim())}</p>`:""}<p class="big"><b>${inr(c.fixed)}</b> ${sfx(c.fixedSuffix,"one time")}</p></div>${(c.fixedNote||"").trim()?`<div class="yp-md">${mdLite(c.fixedNote)}</div>`:""}</section>`;
   const X=(p.sections||[]).filter(s=>(s.title||"").trim()&&(s.body||"").trim());
   if(X.length){const small=X.filter(s=>!/^\|/m.test(s.body)),wide=X.filter(s=>/^\|/m.test(s.body));
-    if(small.length)h+=`<section class="yp-sec" id="pp-x"><div class="yp-cards">${small.map(s=>`<article class="yp-card"><h3>${esc(s.title.trim())}</h3><div class="yp-md">${mdLite(s.body)}</div></article>`).join("")}</div></section>`;
+    if(small.length)h+=`<section class="yp-sec" id="pp-x"><div class="yp-pair">${small.map((s,i)=>`<article class="${/^not\b/i.test(s.title.trim())?"no":"yes"}" style="--mc:${PCOL[(i+1)%PCOL.length]}"><h3>${esc(s.title.trim())}</h3><div class="yp-md">${mdLite(s.body)}</div></article>`).join("")}</div></section>`;
     wide.forEach((s,i)=>h+=`<section class="yp-sec" id="pp-w${i}"><h2>${esc(s.title.trim())}</h2><div class="yp-md">${mdLite(s.body)}</div></section>`)}
   if(R.length)h+=`<section class="yp-sec" id="pp-ret"><h2>${esc((c.retTitle||"").trim()||"After the build: retainer options")}</h2>${(c.retIntro||"").trim()?`<div class="yp-md">${mdLite(c.retIntro)}</div>`:""}<div class="yp-rets">${R.map(r=>{const nm=(r.name||"").trim(),amt=num(r.monthly)?`${inr(r.monthly)} ${sfx(c.retSuffix,"a month")}`:"";return `<label class="yp-ret"><input type="radio" name="tw-ret" value="${esc(nm||amt)}" aria-label="Choose ${esc(nm||amt)}">${nm?`<b class="nm">${esc(nm)}</b>`:""}${num(r.monthly)?`<span class="amt">${inr(r.monthly)}</span><span class="per">${sfx(c.retSuffix,"a month")}</span>`:""}${(r.desc||"").trim()?`<div class="yp-md">${mdLite(r.desc)}</div>`:""}<span class="pick" aria-hidden="true"></span></label>`}).join("")}</div></section>`;
   if(lines(p.next).length)h+=`<section class="yp-sec" id="pp-next"><h2>What happens next</h2><div class="yp-md">${mdLite(p.next)}</div></section>`;
