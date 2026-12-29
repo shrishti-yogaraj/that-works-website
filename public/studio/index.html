@@ -449,6 +449,37 @@ body.present #stickies{display:none}
 .xpage ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .xpage a,#tw-links a{color:var(--accent)}
 #tw-links{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px}
+
+/* Plan page look, from the 29 Dec note: light colour, no rules above headings, a plain price band. */
+.planpage .pp>h2{padding-top:0;border-top:0}
+.planpage .ppm{border-top:5px solid var(--mc,var(--line))}
+.planpage .ppm h3 .rank{color:var(--ink)}
+.planpage .md{display:flex;flex-direction:column;gap:10px;max-width:75ch}
+.planpage .md ul,.planpage .md ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px}
+.planpage .md h3{font-size:1.05rem;margin-top:8px}
+.planpage .cov>summary,.planpage .ppm .steps>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 0}
+.planpage .cov>summary::-webkit-details-marker{display:none}
+.planpage .cov>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 3px 0 2px}
+.planpage .cov[open]>summary::before{transform:rotate(45deg);margin-top:-3px}
+.planpage .scroller{overflow-x:auto}
+.planpage table{border-collapse:separate;border-spacing:6px;width:100%;font-size:.92rem}
+.planpage .md table{border-spacing:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:560px}
+.planpage .md th,.planpage .md td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.planpage .md tr:last-child td{border-bottom:0}
+.planpage .wk{min-width:760px;table-layout:fixed}
+.planpage .wk thead th{text-align:left;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 4px 4px}
+.planpage .wk thead th:first-child,.planpage .wk tbody th{width:118px}
+.planpage .wk tbody th{text-align:left;vertical-align:top;font-weight:700;padding:10px 4px 0 10px;border-left:5px solid var(--mc,var(--line))}
+.planpage .wk td{vertical-align:top;padding:0}
+.planpage .wk .tag{display:block;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--mc,var(--line));border-radius:8px;padding:7px 10px;margin-bottom:6px;line-height:1.3}
+.planpage .wk td.merge .tag{border-style:dashed;border-left-style:solid;text-align:center;padding:14px 10px}
+.planpage .band{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:1.1rem}
+.planpage .band b{font-family:var(--display);font-size:1.25rem}
+.planpage .rets{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:stretch}
+.planpage .ret .amt{font-size:1.45rem;padding-right:30px}
+.planpage .ret .amt small{display:block;margin-top:2px}
+.planpage .ret .md{font-size:.95rem;margin-top:8px}
+.planpage .ret:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 </style>
 </head>
 <body class="work athome">
@@ -1489,10 +1520,20 @@ const xpages=()=>((content&&content.pages)||[]).filter(g=>(g.title||"").trim()&&
 const okUrl=u=>/^(https:\/\/|\/)[^\s"'<>]+$/.test(String(u||"").trim());
 function mdLite(t){
   const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\(((?:https:\/\/|\/|mailto:)[^)\s]+)\)/g,'<a href="$2">$1</a>');
-  let out="",ul=[],para=[];const flush=()=>{if(ul.length){out+=`<ul>${ul.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`;ul=[]}if(para.length){out+=`<p>${para.map(inl).join("<br>")}</p>`;para=[]}};
+  let out="",ul=[],ol=[],para=[],tb=[];
+  const flush=()=>{
+    if(ul.length){out+=`<ul>${ul.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`;ul=[]}
+    if(ol.length){out+=`<ol>${ol.map(x=>`<li>${inl(x)}</li>`).join("")}</ol>`;ol=[]}
+    if(para.length){out+=`<p>${para.map(inl).join("<br>")}</p>`;para=[]}
+    if(tb.length){const R=tb.filter(r=>!r.every(c=>/^:?-+:?$/.test(c)));out+=`<div class="scroller"><table><thead><tr>${R[0].map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${R.slice(1).map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;tb=[]}};
   String(t||"").split("\n").forEach(l=>{const s=l.trim();
-    if(!s)flush();else if(/^##\s+/.test(s)){flush();out+=`<h3>${inl(s.replace(/^##\s+/,""))}</h3>`}else if(/^#\s+/.test(s)){flush();out+=`<h2>${inl(s.replace(/^#\s+/,""))}</h2>`}
-    else if(/^[-•]\s+/.test(s)){if(para.length)flush();ul.push(s.replace(/^[-•]\s+/,""))}else{if(ul.length)flush();para.push(s)}});
+    if(!s)flush();
+    else if(/^##\s+/.test(s)){flush();out+=`<h3>${inl(s.replace(/^##\s+/,""))}</h3>`}
+    else if(/^#\s+/.test(s)){flush();out+=`<h2>${inl(s.replace(/^#\s+/,""))}</h2>`}
+    else if(/^\|.*\|$/.test(s)){if(ul.length||ol.length||para.length)flush();tb.push(s.slice(1,-1).split("|").map(c=>c.trim()))}
+    else if(/^[-•]\s+/.test(s)){if(para.length||ol.length||tb.length)flush();ul.push(s.replace(/^[-•]\s+/,""))}
+    else if(/^\d+[.)]\s+/.test(s)){if(para.length||ul.length||tb.length)flush();ol.push(s.replace(/^\d+[.)]\s+/,""))}
+    else{if(ul.length||ol.length||tb.length)flush();para.push(s)}});
   flush();return out;
 }
 function xpagesHtml(){
@@ -1526,21 +1567,36 @@ function needFromClient(){
   planModules().forEach(s=>(s.steps||[]).forEach(st=>{const it=BYID[st.id];if(!it)return;clientProps(it).forEach(([k,v])=>{const n=String(v).toLowerCase().replace(/\s+/g,"");if(T.some(t=>n.includes(t)))out.push({mod:s.name,step:st.name,v})})}));
   return out;
 }
+const PCOL=["#ff5c00","#c4b5fd","#fbbf24","#7dd3fc","#86efac","#f9a8d4"];
+function weekGrid(W,P){
+  // each line in a week is "Row: task". Rows keep the order they first appear in.
+  const rows=[],cell={};
+  W.forEach((w,i)=>w.forEach(l=>{const m=l.match(/^([^:]{1,40}):\s*(.+)$/),r=m?m[1].trim():"",t=m?m[2].trim():l;if(!rows.includes(r))rows.push(r);((cell[r]=cell[r]||[])[i]=cell[r][i]||[]).push(t)}));
+  const col=r=>{const k=r.toLowerCase(),i=P.findIndex(s=>{const n=(s.name||"").toLowerCase();return k&&(n.startsWith(k)||k.startsWith(n.split(" ")[0]))});return i<0?"":PCOL[i%PCOL.length]};
+  return `<div class="scroller"><table class="wk"><thead><tr><th></th>${W.map((_,i)=>`<th>Week ${i+1}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{
+    const c=col(r);let tds="";
+    for(let i=0;i<W.length;i++){const a=(cell[r]||[])[i]||[];let span=1;while(a.length&&i+span<W.length&&JSON.stringify((cell[r]||[])[i+span]||[])===JSON.stringify(a))span++;
+      tds+=`<td${span>1?` colspan="${span}" class="merge"`:""}>${a.map(t=>`<span class="tag"${c?` style="--mc:${c}"`:""}>${esc(t)}</span>`).join("")}</td>`;i+=span-1}
+    return `<tr><th${c?` style="--mc:${c}"`:""}>${esc(r)}</th>${tds}</tr>`}).join("")}</tbody></table></div>`;
+}
 function planHtml(exp){
-  const m=content.meta||{},P=planModules(),c=plc(),W=(pl().weeks||[]).map(lines),later=mods().filter(s=>!P.includes(s));
+  const m=content.meta||{},p=pl(),P=planModules(),c=plc(),W=(p.weeks||[]).map(lines),later=mods().filter(s=>!P.includes(s)),why=p.why||{},cov=p.cover||{};
   const cp=it=>{const L=clientProps(it);return L.length?`<span class="pl">${L.map(([k,v])=>`<span><i>${esc(k)}</i> ${esc(v)}</span>`).join("")}</span>`:""};
-  const when=pl().lockedAt?new Date(pl().lockedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+  const when=p.lockedAt?new Date(p.lockedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+  const sfx=(v,d)=>esc((v==null||v===""?d:v));
   let h=`<section id="tw-plan" class="planpage"><header class="hero">${m.forLine?`<div class="for">${esc(m.forLine)}</div>`:""}<h1>Your plan</h1><p class="lede">What we agreed${when?" on "+esc(when):""}: ${P.length===1?"one module":esc(NUMW[P.length]||P.length)+" modules"} to start with, in the order below.</p></header>`;
-  h+=`<section class="pp" id="pp-agreed"><h2>What we agreed</h2>${keyBar(true)}${P.map((s,i)=>`<article class="ppm"><h3><span class="rank">${i+1}</span>${esc(s.name||"Untitled")}</h3>${s.headline?`<p>${esc(s.headline)}</p>`:""}${(s.steps||[]).length?`<details class="steps"><summary class="sub">What gets done<span class="rc"> · ${s.steps.length} step${s.steps.length===1?"":"s"}</span></summary><ol>${s.steps.map(st=>{const it=BYID[st.id];return `<li class="${whoOf(it)||""}"><b>${esc(st.name||"")}</b><span class="d">${esc(st.detail||"")}</span>${it?cp(it):""}</li>`}).join("")}</ol></details>`:""}</article>`).join("")}</section>`;
-  if(W.some(w=>w.length))h+=`<section class="pp" id="pp-weeks"><h2>Week by week</h2><p>The fixed build runs for ${esc(NUMW[W.length]||W.length)} week${W.length===1?"":"s"}.</p><ol class="weeks">${W.map((w,i)=>`<li><b>Week ${i+1}</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></li>`).join("")}</ol></section>`;
-  const need=needFromClient(),extra=lines(pl().need);
-  if(need.length||extra.length)h+=`<section class="pp" id="pp-need"><h2>What we need from you</h2><ul class="plain">${need.map(n=>`<li><b>${esc(n.step)}</b> (${esc(n.mod)}): ${esc(n.v)}</li>`).join("")}${extra.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`;
-  if(c.show){
-    const R=(c.rets||[]).filter(r=>(r.name||"").trim()),fx=num(c.fixed);
-    if(fx||R.length)h+=`<section class="pp" id="pp-cost"><h2>Cost</h2>${fx?`<div class="cost"><span class="sub">${esc(c.fixedLabel||"Fixed build")}</span><span class="amt">${inr(c.fixed)} <small>one time</small></span>${lines(c.fixedNote).map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:""}${R.length?`<h3>After the build: retainer options</h3>${lines(c.retIntro).map(x=>`<p>${esc(x)}</p>`).join("")}<div class="rets">${R.map(r=>`<label class="cost ret"><input type="radio" name="tw-ret" value="${esc(r.name.trim())}"><b>${esc(r.name.trim())}</b>${num(r.monthly)?`<span class="amt">${inr(r.monthly)} <small>a month</small></span>`:""}${lines(r.desc).length?`<ul>${lines(r.desc).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</label>`).join("")}</div>`:""}</section>`;
-  }
-  if(later.length)h+=`<section class="pp" id="pp-later"><h2>Not in this round</h2><p>Parked for now. Each one can be added later.</p><ul class="plain">${later.map(s=>`<li><b>${esc(s.name||"Untitled")}</b>${s.headline?": "+esc(s.headline):""}</li>`).join("")}</ul></section>`;
-  if(lines(pl().next).length)h+=`<section class="pp" id="pp-next"><h2>What happens next</h2>${lines(pl().next).map(x=>`<p>${esc(x)}</p>`).join("")}</section>`;
+  h+=`<section class="pp" id="pp-agreed"><h2>What we picked</h2>${P.map((s,i)=>{const cv=(cov[s.id]||"").trim(),st=s.steps||[],anyP=st.some(x=>BYID[x.id]&&clientProps(BYID[x.id]).length);
+    const steps=st.length?`<details class="steps"${cv?"":" open"}><summary class="sub">${cv?"Who does what, step by step":"What gets done"}<span class="rc"> · ${st.length} step${st.length===1?"":"s"}</span></summary><ol>${st.map(x=>{const it=BYID[x.id];return `<li class="${whoOf(it)||""}"><b>${esc(x.name||"")}</b><span class="d">${esc(x.detail||"")}</span>${it?cp(it):""}</li>`}).join("")}</ol></details>`:"";
+    return `<article class="ppm" style="--mc:${PCOL[i%PCOL.length]}"><h3><span class="rank">${i+1}</span>${esc(s.name||"Untitled")}</h3><p>${esc((why[s.id]||"").trim()||s.headline||"")}</p>${cv?`<details class="cov"><summary class="sub">What it covers</summary><div class="md">${mdLite(cv)}</div></details>`:""}${!cv||anyP?steps:""}</article>`}).join("")}${later.length?`<p>${esc((p.laterNote||"").trim()||"The other modules wait until these are running.")}</p>`:""}</section>`;
+  if(W.some(w=>w.length))h+=`<section class="pp" id="pp-weeks"><h2>How the work runs</h2><p>The fixed build runs for ${esc(NUMW[W.length]||W.length)} week${W.length===1?"":"s"}.</p>${weekGrid(W,P)}</section>`;
+  const need=needFromClient(),nd=(p.need||"").trim();
+  if(nd)h+=`<section class="pp" id="pp-need"><h2>${esc((p.needTitle||"").trim()||"What we need from you")}</h2><div class="md">${mdLite(nd)}</div></section>`;
+  else if(need.length)h+=`<section class="pp" id="pp-need"><h2>What we need from you</h2><ul class="plain">${need.map(n=>`<li><b>${esc(n.step)}</b> (${esc(n.mod)}): ${esc(n.v)}</li>`).join("")}</ul></section>`;
+  const R=c.show?(c.rets||[]).filter(r=>(r.name||"").trim()||num(r.monthly)):[],fx=c.show?num(c.fixed):0;
+  if(fx)h+=`<section class="pp" id="pp-cost"><h2>The price</h2><div class="band">${(c.fixedLabel||"").trim()?`<span>${esc(c.fixedLabel.trim())}</span> `:""}<b>${inr(c.fixed)} ${sfx(c.fixedSuffix,"one time")}</b></div>${(c.fixedNote||"").trim()?`<div class="md">${mdLite(c.fixedNote)}</div>`:""}</section>`;
+  (p.sections||[]).filter(s=>(s.title||"").trim()&&(s.body||"").trim()).forEach((s,i)=>h+=`<section class="pp" id="pp-x${i}"><h2>${esc(s.title.trim())}</h2><div class="md">${mdLite(s.body)}</div></section>`);
+  if(R.length)h+=`<section class="pp" id="pp-ret"><h2>${esc((c.retTitle||"").trim()||"After the build: retainer options")}</h2>${(c.retIntro||"").trim()?`<div class="md">${mdLite(c.retIntro)}</div>`:""}<div class="rets">${R.map(r=>{const nm=(r.name||"").trim(),amt=num(r.monthly)?`${inr(r.monthly)} ${sfx(c.retSuffix,"a month")}`:"";return `<label class="cost ret"><input type="radio" name="tw-ret" value="${esc(nm||amt)}" aria-label="Choose ${esc(nm||amt)}">${nm?`<b>${esc(nm)}</b>`:""}${amt?`<span class="amt">${inr(r.monthly)} <small>${sfx(c.retSuffix,"a month")}</small></span>`:""}${(r.desc||"").trim()?`<div class="md">${mdLite(r.desc)}</div>`:""}</label>`}).join("")}</div></section>`;
+  if(lines(p.next).length)h+=`<section class="pp" id="pp-next"><h2>What happens next</h2><div class="md">${mdLite(p.next)}</div></section>`;
   h+=`<section class="pp" id="pp-go"><h2>Ready to start?</h2></section><section class="pp" id="pp-thread"><h2>Notes and questions</h2></section>`;
   return h+`</section>`;
 }
@@ -1548,9 +1604,10 @@ function pPlan(){
   const p=pl(),c=plc(),P=planModules(),W=p.weeks&&p.weeks.length?p.weeks:["","","",""],ta=(path,v,ph,lab)=>`<textarea data-pl="${path}" placeholder="${esc(ph||"")}" aria-label="${esc(lab||ph||path)}">${esc(v||"")}</textarea>`;
   let h=`<div class="plstat${p.locked?" on":""}">${p.locked?`<b>Locked in</b> on ${esc(new Date(p.lockedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))}: ${P.map(s=>esc(s.name)).join(", ")||"no modules picked"}. The client page now opens on Your plan, with the full proposal as the second tab. Publish the client page to send any change.`:`Not locked yet. ${P.length?`Picked: ${P.map(s=>esc(s.name)).join(", ")}.`:"Pick modules in Your plan first."} Locking makes Your plan the first thing the client sees.`}</div>`;
   h+=`<div class="row"><button class="btn${p.locked?"":" pri"}" data-plact="${p.locked?"unlock":"lock"}"${P.length||p.locked?"":" disabled"}>${p.locked?"Unlock":"Lock these in"}</button></div>`;
-  h+=`<div class="plf"><span class="lab">Week by week (fixed build only)</span><select data-plact="weeks" aria-label="How many weeks">${[4,5,6,7,8,9,10,11,12].map(n=>`<option${W.length===n?" selected":""}>${n}</option>`).join("")}</select>${W.map((w,i)=>`<label>Week ${i+1}${ta("weeks."+i,w,"Outcomes or activities, one per line","Week "+(i+1))}</label>`).join("")}</div>`;
-  h+=`<div class="plf"><span class="lab">Cost</span><label class="chk"><input type="checkbox" data-plchk="cost.show" ${c.show?"checked":""}> Show costs on the client page</label><div class="card"><label>Name of the fixed part<input type="text" data-pl="cost.fixedLabel" value="${esc(c.fixedLabel||"")}" placeholder="Fixed build"></label><label>Fixed amount ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.fixed" value="${esc(c.fixed??"")}"></label><label>What it covers${ta("cost.fixedNote",c.fixedNote,"One point per line")}</label></div><label>About the retainers${ta("cost.retIntro",c.retIntro,"What a retainer is and how the options differ")}</label>${(c.rets||[]).map((r,i)=>`<div class="card"><label>Option name<input type="text" data-pl="cost.rets.${i}.name" value="${esc(r.name||"")}"></label><label>Monthly ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.rets.${i}.monthly" value="${esc(r.monthly??"")}"></label><label>What is included${ta(`cost.rets.${i}.desc`,r.desc,"One point per line")}</label><button class="btn" data-plact="delret" data-i="${i}">Remove this option</button></div>`).join("")}<button class="btn" data-plact="addret">+ Retainer option</button></div>`;
-  h+=`<div class="plf"><span class="lab">What we need from you</span><p class="note">Steps where a client-visible property names the client are listed for you${needFromClient().length?` (${needFromClient().length} now)`:""}. Add anything else here.</p>${ta("need",p.need,"One per line","Anything else we need from the client")}</div>`;
+  h+=`<div class="plf"><span class="lab">The picked modules</span>${P.map(s=>`<div class="card"><b>${esc(s.name)}</b><label>One line on why${ta("why."+s.id,(p.why||{})[s.id],"Shown under the module name. Blank uses the module headline")}</label><label>What it covers${ta("cover."+s.id,(p.cover||{})[s.id],"An outcome line, then a numbered list: 1. First thing")}</label></div>`).join("")}<label>Line about the modules left out${ta("laterNote",p.laterNote,"The other modules wait until these are running.")}</label></div>`;
+  h+=`<div class="plf"><span class="lab">Week by week (fixed build only)</span><p class="note">One task per line, written as "Row: task", for example "Website: Page plan". Rows named after a module take its colour. The same text in two weeks next to each other becomes one wide cell.</p><select data-plact="weeks" aria-label="How many weeks">${[4,5,6,7,8,9,10,11,12].map(n=>`<option${W.length===n?" selected":""}>${n}</option>`).join("")}</select>${W.map((w,i)=>`<label>Week ${i+1}${ta("weeks."+i,w,"Outcomes or activities, one per line","Week "+(i+1))}</label>`).join("")}</div>`;
+  h+=`<div class="plf"><span class="lab">Cost</span><label class="chk"><input type="checkbox" data-plchk="cost.show" ${c.show?"checked":""}> Show costs on the client page</label><div class="card"><label>Name of the fixed part<input type="text" data-pl="cost.fixedLabel" value="${esc(c.fixedLabel||"")}" placeholder="Fixed build"></label><label>Fixed amount ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.fixed" value="${esc(c.fixed??"")}"></label><label>Words after the amount<input type="text" data-pl="cost.fixedSuffix" value="${esc(c.fixedSuffix||"")}" placeholder="one time"></label><label>What it covers${ta("cost.fixedNote",c.fixedNote,"One point per line")}</label></div></div><div class="plf"><span class="lab">More sections (shown after the price)</span>${(p.sections||[]).map((s,i)=>`<div class="card"><label>Heading<input type="text" data-pl="sections.${i}.title" value="${esc(s.title||"")}"></label><label>Text${ta(`sections.${i}.body`,s.body,"Plain text. - bullets, 1. numbered, | table | rows |")}</label><button class="btn" data-plact="delsec" data-i="${i}">Remove this section</button></div>`).join("")}<button class="btn" data-plact="addsec">+ Section</button></div><div class="plf"><span class="lab">Retainer options</span><label>Heading<input type="text" data-pl="cost.retTitle" value="${esc(c.retTitle||"")}" placeholder="After the build: retainer options"></label><label>About the retainers${ta("cost.retIntro",c.retIntro,"What a retainer is and how the options differ")}</label><label>Words after each amount<input type="text" data-pl="cost.retSuffix" value="${esc(c.retSuffix||"")}" placeholder="a month"></label>${(c.rets||[]).map((r,i)=>`<div class="card"><label>Option name (can be blank)<input type="text" data-pl="cost.rets.${i}.name" value="${esc(r.name||"")}"></label><label>Monthly ₹<input type="number" min="0" inputmode="numeric" data-pl="cost.rets.${i}.monthly" value="${esc(r.monthly??"")}"></label><label>What is included${ta(`cost.rets.${i}.desc`,r.desc,"One point per line")}</label><button class="btn" data-plact="delret" data-i="${i}">Remove this option</button></div>`).join("")}<button class="btn" data-plact="addret">+ Retainer option</button></div>`;
+  h+=`<div class="plf"><span class="lab">What we need from you</span><p class="note">Left blank, this lists the steps where a client-visible property names the client${needFromClient().length?` (${needFromClient().length} now)`:""}. Anything you write here replaces that list.</p><label>Heading<input type="text" data-pl="needTitle" value="${esc(p.needTitle||"")}" placeholder="What we need from you"></label>${ta("need",p.need,"Plain text. ## Group heading, - bullets, **bold**","What we need from the client")}</div>`;
   h+=`<div class="plf"><span class="lab">What happens next</span>${ta("next",p.next,"Start date, the first two weeks")}</div>`;
   h+=pPages();
   h+=`<div class="plf"><span class="lab">Properties the client sees</span>${props().length?props().map(x=>`<label class="chk"><input type="checkbox" data-plprop="${esc(x.id)}" ${x.client?"checked":""}> ${esc(x.name)}</label>`).join(""):`<p class="note">No properties yet. Add one from Map work.</p>`}</div>`;
@@ -1599,6 +1656,8 @@ $("pbody").addEventListener("click",ev=>{
   else if(a==="unlock"){C.plan={...pl(),locked:false};setCfg();repaint()}
   else if(a==="addret"){C.plan={...pl(),cost:{...c,rets:[...(c.rets||[]),{name:"",monthly:"",desc:""}]}};setCfg();paintPanel(true)}
   else if(a==="delret"){C.plan={...pl(),cost:{...c,rets:(c.rets||[]).filter((_,i)=>i!==+b.dataset.i)}};setCfg();paintPanel(true)}
+  else if(a==="addsec"){C.plan={...pl(),sections:[...(pl().sections||[]),{title:"",body:""}]};setCfg();paintPanel(true)}
+  else if(a==="delsec"){C.plan={...pl(),sections:(pl().sections||[]).filter((_,i)=>i!==+b.dataset.i)};setCfg();paintPanel(true)}
   else if(a==="reply")thrReply();
   else if(a==="thrload"){THR.items=null;thrLoad()}
 });
