@@ -1787,11 +1787,14 @@ function pPlan(){
   h+=`<div class="plf"><span class="lab">What happens next</span>${ta("next",p.next,"Start date, the first two weeks")}</div>`;
   h+=pPages();
   h+=`<div class="plf"><span class="lab">Properties the client sees</span>${props().length?props().map(x=>`<label class="chk"><input type="checkbox" data-plprop="${esc(x.id)}" ${x.client?"checked":""}> ${esc(x.name)}</label>`).join(""):`<p class="note">No properties yet. Add one from Map work.</p>`}</div>`;
-  h+=`<div class="plf"><span class="lab">Usage log</span><div class="use" id="use">${useHtml()}</div><div class="row"><button class="btn" data-plact="useload">Refresh</button><span class="note">Anonymous: no names. Your own visits count too. Open the client page once with #notrack at the end of the address to leave this browser out.</span></div></div>`;
+  h+=`<div class="plf"><span class="lab">Usage log</span><div class="use" id="use">${useHtml()}</div><div class="row"><button class="btn" data-plact="useload">Refresh</button><span class="note">Anonymous: no names. Visits from any browser that has opened this studio are left out.</span></div></div>`;
   h+=`<div class="plf"><span class="lab">Notes and questions from the client</span><div class="thr" id="thr">${thrHtml()}</div><textarea id="thrin" placeholder="Reply to the client" aria-label="Reply to the client"></textarea><div class="row"><button class="btn pri" data-plact="reply">Send reply</button><button class="btn" data-plact="thrload">Check for new</button></div><p class="note" id="throut">Replies show on the client page straight away. Nobody is emailed yet.</p></div>`;
   return h;
 }
 // Usage log: anonymous events from the client pages of this proposal (hand-built or published from here).
+// Any browser that opens the studio is a team browser: stop counting its visits to client pages from now on,
+// and hide what it already logged. Client pages share this site, so they see the same flag.
+let USEME="";try{USEME=localStorage.getItem("twc-visitor")||"";localStorage.setItem("twc-notrack","1")}catch(e){}
 let USE={pid:null,rows:null,err:""};
 const USEC={"tw-plan":"Top of Your plan","pp-weeks":"How the work runs","pp-cost":"The price","pp-agreed":"What it covers","pp-need":"What we need","pp-x":"Handover","pp-w0":"Tools","pp-ret":"Retainers","pp-go":"Ready to start","pp-thread":"Notes and questions","top":"Top of page","tw-full":"Full proposal","send-back":"Send it back"};
 const USEP={main:"Main page",modules:"Marketing modules",audit:"Website audit","ai-search":"AI search report"};
@@ -1801,7 +1804,8 @@ function useHtml(){
   if(USE.pid!==pid){USE={pid,rows:null,err:""};useLoad()}
   if(USE.err)return `<p class="note">${esc(USE.err)}</p>`;
   if(!USE.rows)return `<p class="note">Loading…</p>`;
-  const R=USE.rows;if(!R.length)return `<p class="note">No visits recorded yet.</p>`;
+  const mine=USEME?USE.rows.filter(r=>r.visitor===USEME).length:0,R=USE.rows.filter(r=>!USEME||r.visitor!==USEME),hid=mine?`<p class="note">Not shown: ${mine} event${mine===1?"":"s"} from this browser.</p>`:"";
+  if(!R.length)return `<p class="note">No visits recorded yet.</p>`+hid;
   const vis=[...new Set(R.slice().reverse().map(r=>r.visitor))],vn=v=>"Visitor "+(vis.indexOf(v)+1),sess=new Set(R.map(r=>r.visitor+"/"+r.session)).size;
   const T=R.filter(r=>r.event==="time"),tot=T.reduce((a,r)=>a+(r.seconds||0),0),by={};
   T.forEach(r=>{let d={};try{d=JSON.parse(r.detail||"{}")}catch(e){}Object.keys(d).forEach(k=>{const md=mods().find(s=>"m-"+s.id===k||"sec-"+s.id===k),n=(USEP[r.page]||r.page||"")+": "+(USEC[k]||(md?md.name:k));by[n]=(by[n]||0)+d[k]})});
@@ -1809,7 +1813,7 @@ function useHtml(){
   const line=r=>{let d={};try{d=JSON.parse(r.detail||"{}")}catch(e){}const x=d.section||d.tab||(d.to?USEC[d.to]||d.to:"");return (USEE[r.event]||r.event)+(r.event==="view"?" "+(USEP[r.page]||r.page||"the page"):x?" "+x:"")};
   return `<p class="usum"><b>${sess}</b> visit${sess===1?"":"s"} from <b>${vis.length}</b> device${vis.length===1?"":"s"} · <b>${esc(useDur(tot))}</b> of active reading · last seen <b>${esc(dt(R[0].at))}</b></p>`
     +(top.length?`<div class="ubars">${top.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${Math.max(4,Math.round(v/mx*100))}%"></i><em>${esc(useDur(v))}</em></div>`).join("")}</div>`:"")
-    +`<div class="ulog">${R.filter(r=>r.event!=="time").slice(0,60).map(r=>`<div><small>${esc(dt(r.at))} · ${esc(vn(r.visitor))}${r.device?" · "+esc(r.device):""}</small>${esc(line(r))}</div>`).join("")}</div>`;
+    +`<div class="ulog">${R.filter(r=>r.event!=="time").slice(0,60).map(r=>`<div><small>${esc(dt(r.at))} · ${esc(vn(r.visitor))}${r.device?" · "+esc(r.device):""}</small>${esc(line(r))}</div>`).join("")}</div>`+hid;
 }
 async function useLoad(){
   const sb=Store.client&&Store.client(),at=pid;if(!sb){USE.rows=[];return}
