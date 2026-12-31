@@ -146,6 +146,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .cp-wrap.cp-locked #tw-full{max-width:900px}
 @media (min-width:961px){.cp-wrap.cp-locked:not(.cp-onpage){display:grid}}
 .mhead:has(.cp-pick) .chip.sc{display:none}
+/* as on the first client page: step and failure lists are always open, and each module ends with space under its notes */
+.cp-wrap .steps>summary::before,.cp-wrap .fails>summary::before{display:none}
+.cp-wrap .steps>summary,.cp-wrap .fails>summary{pointer-events:none}
+.cp-wrap.cp-locked #tw-full{display:flex;flex-direction:column;gap:56px}
+@media (min-width:961px){.cp-wrap.cp-locked:not(.cp-onpage) .cp-tabs{margin-right:-368px}.cp-wrap.cp-locked .cp-plan{margin-top:94px}}
+.cp-wrap.cp-locked:not(.cp-onpage) .cp-tabs{margin-bottom:-20px}
 .yp-close .cp-field{max-width:none}
 .yp-close input,.yp-close textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
 .yp-close textarea{min-height:110px}
