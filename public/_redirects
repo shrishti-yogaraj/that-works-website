@@ -11,4 +11,9 @@
 /proposals/groyouth   /index.html                  200
 /proposals/*          /proposals/view/index.html   200
 
+# AI Search Party: likely misspellings. Netlify ignores a trailing slash and keeps anything after a ?.
+/aisearchparty      /ai-search-party   301
+/ai-searchparty     /ai-search-party   301
+/aisearch-party     /ai-search-party   301
+
 /*    /index.html   200

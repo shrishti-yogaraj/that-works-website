@@ -23,8 +23,8 @@ function gtag(event: string, params?: Record<string, string>) {
   window.gtag?.("event", event, params);
 }
 
-/** Booking form or guide download — maps to GA4 recommended "generate_lead" event. */
-export function trackLead(formName: "booking" | "guide", source: string) {
+/** Booking form, guide download or a new AI Search Party check — maps to GA4 recommended "generate_lead" event. */
+export function trackLead(formName: "booking" | "guide" | "ai-search-party", source: string) {
   gtag("generate_lead", { form_name: formName, source });
 }
 

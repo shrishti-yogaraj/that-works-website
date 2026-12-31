@@ -4,6 +4,8 @@ import { useContactPopup } from "@/contexts/ContactPopupContext";
 import SEOHead from "@/components/SEOHead";
 import FaqAccordion from "@/components/FaqAccordion";
 import Footer from "@/components/Footer";
+import { Link } from "react-router-dom";
+import aiSearchParty from "@/config/aiSearchParty.json";
 
 const services = [
   {
@@ -138,7 +140,8 @@ const AiSearch = () => {
             ChatGPT, Google AI Overviews, Perplexity, Gemini: they're doing the research for your buyers before your website ever loads. AI Search Presence is how you make sure your brand is in those answers, not your competitor's.
           </p>
           <div className="ais-hero-btns">
-            <button className="btn-primary" onClick={() => openPopup("ai-search-hero")}>Book a Discovery Call →</button>
+            {aiSearchParty.listed && <Link className="btn-primary" to="/ai-search-party">Check my AI visibility, free</Link>}
+            <button className={aiSearchParty.listed ? "btn-ghost" : "btn-primary"} onClick={() => openPopup("ai-search-hero")}>Book a Discovery Call →</button>
           </div>
         </div>
         <div className="ais-hero-stats">
@@ -533,7 +536,8 @@ const AiSearch = () => {
           <h2>Your buyers are asking AI tools about <em>your category right now.</em></h2>
           <p>Book a discovery call. We'll audit where you stand, show you where the gaps are, and tell you exactly what it would take to fix them.</p>
           <div className="cta-btns">
-            <button className="btn-primary" onClick={() => openPopup("ai-search-cta")}>Book a Discovery Call →</button>
+            {aiSearchParty.listed && <Link className="btn-primary" to="/ai-search-party">Check my AI visibility, free</Link>}
+            <button className={aiSearchParty.listed ? "btn-ghost" : "btn-primary"} onClick={() => openPopup("ai-search-cta")}>Book a Discovery Call →</button>
           </div>
           <p className="cta-note">No pitch. No obligation. Just a clear picture.</p>
         </div>

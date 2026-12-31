@@ -12,6 +12,10 @@ const BASE = "https://thatworksco.com";
 const OG_IMG = `${BASE}/logo.svg`;
 const DIST = join(process.cwd(), "dist");
 
+// "listed" in this file is the launch switch for /ai-search-party. While it is
+// false the page is live but hidden: noindex, not in the sitemap, and no links to it.
+const aiSearchParty = JSON.parse(readFileSync(new URL("../src/config/aiSearchParty.json", import.meta.url), "utf-8"));
+
 // ─── Static route meta ────────────────────────────────────────────────────────
 
 const STATIC_META = {
@@ -222,6 +226,12 @@ const STATIC_META = {
     title: "GTM Insights & Resources — That Works",
     description: "Practical insight on GTM strategy, marketing systems, lead generation, and revenue architecture for B2B companies. Written by practitioners, not theorists.",
     jsonLd: { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: BASE }, { "@type": "ListItem", position: 2, name: "Blog", item: `${BASE}/blog` }] },
+  },
+  "/ai-search-party": {
+    title: "AI Search Party: See if AI Search Recommends You",
+    description: "A free check for B2B companies. See if ChatGPT, Gemini, Perplexity, Claude and Google AI Overviews recommend you, who they pick instead, and what to fix.",
+    noindex: !aiSearchParty.listed,
+    jsonLd: { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: BASE }, { "@type": "ListItem", position: 2, name: "AI Search Party", item: `${BASE}/ai-search-party` }] },
   },
   "/book-a-call": {
     title: "Book a Diagnostic Call — That Works",

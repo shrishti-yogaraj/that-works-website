@@ -13,7 +13,7 @@ const Privacy = () => (
     <main className="legal-page">
       <div className="legal-inner">
         <h1>Privacy Policy</h1>
-        <p className="legal-updated">Last updated: September 2026</p>
+        <p className="legal-updated">Last updated: December 2026</p>
 
         <p>That Works Co ("That Works", "we", "us", or "our") is committed to protecting your personal information. This policy explains what we collect, how we use it, and your rights in relation to it.</p>
 
@@ -24,6 +24,7 @@ const Privacy = () => (
         <p>We collect personal information only when you voluntarily provide it to us. This includes:</p>
         <ul>
           <li><strong>Contact and enquiry data</strong> — name, email address, and phone number submitted through our booking or contact forms</li>
+          <li><strong>AI Search Party checks</strong>: your name, work email, company, website and where your buyers are, submitted through the AI Search Party form, plus the report we make from them</li>
           <li><strong>Newsletter subscriptions</strong> — email address when you subscribe to our newsletter</li>
           <li><strong>Usage data</strong> — anonymised analytics about how you interact with our website, collected via Google Analytics 4 (including pages visited, session duration, and general location data)</li>
         </ul>
@@ -33,6 +34,7 @@ const Privacy = () => (
         <p>We use your information to:</p>
         <ul>
           <li>Respond to enquiries and book diagnostic calls</li>
+          <li>Run the AI Search Party check you asked for, email you the report and follow up about it</li>
           <li>Send you the newsletter you subscribed to</li>
           <li>Send you resources or guides you requested</li>
           <li>Understand how our website is used so we can improve it</li>
@@ -44,6 +46,9 @@ const Privacy = () => (
         <p>We use the following third-party services that may process your data on our behalf:</p>
         <ul>
           <li><strong>n8n</strong> — our automation platform that processes form submissions and manages internal workflows</li>
+          <li><strong>Baserow</strong>: where we store the details from AI Search Party checks; subject to <a href="https://baserow.io/privacy-policy" target="_blank" rel="noopener noreferrer">Baserow's privacy policy</a></li>
+          <li><strong>Gmail</strong>: used to email you your AI Search Party report; subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a></li>
+          <li><strong>OpenAI, Anthropic, Perplexity and DataForSEO</strong>: the AI and search services that run the AI Search Party check</li>
           <li><strong>Calendly</strong> — used for booking diagnostic calls; subject to <a href="https://calendly.com/privacy" target="_blank" rel="noopener noreferrer">Calendly's privacy policy</a></li>
           <li><strong>Sanity</strong> — our content management system; subject to <a href="https://www.sanity.io/legal/privacy" target="_blank" rel="noopener noreferrer">Sanity's privacy policy</a></li>
           <li><strong>Google Analytics 4</strong> — anonymised website analytics; subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a></li>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useNewsletterSubscribe } from "@/hooks/useNewsletterSubscribe";
+import aiSearchParty from "@/config/aiSearchParty.json";
 
 const Footer = () => {
   const { email, setEmail, status, errorMessage, subscribe } = useNewsletterSubscribe("footer");
@@ -31,6 +32,7 @@ const Footer = () => {
         <h4>Services</h4>
         <ul>
           <li><Link to="/services">All Services</Link></li>
+          {aiSearchParty.listed && <li><Link to="/ai-search-party">AI Search Party</Link></li>}
         </ul>
       </div>
       <div className="footer-col">

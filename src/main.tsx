@@ -1,6 +1,7 @@
 import { ViteReactSSG } from "vite-react-ssg";
 import { routes } from "./routes";
 import sanityPostsRaw from "./data/sanityPosts.json";
+import aiSearchParty from "./config/aiSearchParty.json";
 
 const activePosts = sanityPostsRaw as Array<{ slug: string; title: string; excerpt: string; publishedAt: string; featured?: boolean }>;
 
@@ -28,6 +29,7 @@ import "./styles/pages/dissection.css";
 import "./styles/pages/lab-item.css";
 import "./styles/pages/arsenal-item.css";
 import "./styles/pages/ai-search.css";
+import "./styles/pages/ai-search-party.css";
 
 const BASE = "https://thatworksco.com";
 const OG_IMG = `${BASE}/logo.svg`;
@@ -171,6 +173,13 @@ const staticMeta: Record<string, RouteMeta> = {
     description: "Practical insight on GTM strategy, marketing systems, lead generation, and revenue architecture for B2B companies. Written by practitioners, not theorists.",
     canonical: `${BASE}/blog`,
     jsonLd: { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: BASE }, { "@type": "ListItem", position: 2, name: "Blog", item: `${BASE}/blog` }] },
+  },
+  "/ai-search-party": {
+    title: "AI Search Party: See if AI Search Recommends You",
+    description: "A free check for B2B companies. See if ChatGPT, Gemini, Perplexity, Claude and Google AI Overviews recommend you, who they pick instead, and what to fix.",
+    canonical: `${BASE}/ai-search-party`,
+    noindex: !aiSearchParty.listed,
+    jsonLd: { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: BASE }, { "@type": "ListItem", position: 2, name: "AI Search Party", item: `${BASE}/ai-search-party` }] },
   },
   "/book-a-call": {
     title: "Book a Diagnostic Call — That Works",

@@ -10,7 +10,7 @@
  */
 
 import { createClient } from "@sanity/client";
-import { writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -20,6 +20,10 @@ const SITE_URL = "https://thatworksco.com";
 const PROJECT_ID = "nb3xydcz";
 const DATASET = process.env.VITE_SANITY_DATASET ?? "production";
 const TOKEN = process.env.SANITY_READ_TOKEN;
+
+// "listed" in this file is the launch switch for /ai-search-party. While it is
+// false the page is live but hidden: noindex, not in the sitemap, and no links to it.
+const aiSearchParty = JSON.parse(readFileSync(new URL("../src/config/aiSearchParty.json", import.meta.url), "utf-8"));
 
 // ── Static routes ─────────────────────────────────────────────────────────────
 // Update this list whenever a new page is added to src/routes.tsx
@@ -41,6 +45,7 @@ const STATIC_ROUTES = [
   { path: "/services/marketing-os/scale",          priority: "0.8", changefreq: "monthly" },
   { path: "/services/marketing-os/leader",         priority: "0.8", changefreq: "monthly" },
   { path: "/ai-search",                            priority: "0.9", changefreq: "monthly" },
+  ...(aiSearchParty.listed ? [{ path: "/ai-search-party", priority: "0.9", changefreq: "monthly" }] : []),
   { path: "/blog",                                 priority: "0.8", changefreq: "weekly"  },
   { path: "/articles",                             priority: "0.7", changefreq: "weekly"  },
   { path: "/lab",                                  priority: "0.7", changefreq: "weekly"  },

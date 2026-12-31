@@ -34,6 +34,7 @@ import In10s from "./pages/proposals/In10s";
 import Groyouth from "./pages/proposals/Groyouth";
 import UnderTheHood from "./pages/UnderTheHood";
 import AiSearch from "./pages/AiSearch";
+import AiSearchParty from "./pages/AiSearchParty";
 
 export const routes: RouteObject[] = [
   {
@@ -70,6 +71,7 @@ export const routes: RouteObject[] = [
       { path: "/proposals/groyouth", element: <Groyouth /> },
       { path: "/under-the-hood", element: <UnderTheHood /> },
       { path: "/ai-search", element: <AiSearch /> },
+      { path: "/ai-search-party", element: <AiSearchParty /> },
       { path: "*", element: <NotFound /> },
     ],
   },
