@@ -80,6 +80,7 @@
 .asp-demo select { font: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 6px; padding: 5px 8px; }
 
 /* The shared nav, in the new look */
+.asp .site-nav { background: var(--paper); }
 .asp .nav-pill-group { background: rgba(255, 255, 255, 0.9); border-color: var(--line); box-shadow: none; }
 .asp .nav-pill-link { color: var(--ink-soft); }
 .asp .nav-pill-link:hover, .asp .nav-pill-link.nav-active { color: var(--ink); background: var(--track); }
