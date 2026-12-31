@@ -150,8 +150,16 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .cp-wrap .steps>summary::before,.cp-wrap .fails>summary::before{display:none}
 .cp-wrap .steps>summary,.cp-wrap .fails>summary{pointer-events:none}
 .cp-wrap.cp-locked #tw-full{display:flex;flex-direction:column;gap:56px}
-@media (min-width:961px){.cp-wrap.cp-locked:not(.cp-onpage) .cp-tabs{margin-right:-368px}.cp-wrap.cp-locked .cp-plan{margin-top:94px}}
+@media (min-width:961px){.cp-wrap.cp-locked:not(.cp-onpage) .cp-tabs{margin-right:-368px}.cp-wrap.cp-locked .cp-plan{margin-top:84px}}
+.cp-wrap.cp-locked .cp-tabs{padding-top:0}
+.cp-wrap.cp-locked .cp-tabs button,.cp-wrap.cp-locked .cp-tabs .cp-tablink{padding:10px 14px;min-height:0}
 .cp-wrap.cp-locked:not(.cp-onpage) .cp-tabs{margin-bottom:-20px}
+.cp-wrap.cp-locked.cp-onpage .cp-tabs{margin-bottom:-8px}
+.cp-wrap .rep h2{margin-top:0}
+.cp-wrap .yp-body>ol.yp-steps{gap:10px}
+.cp-wrap .steps>summary,.cp-wrap .fails>summary{padding:0;margin:0 0 12px}
+.cp-wrap .fails>summary{margin-bottom:8px}
+.cp-wrap .mhead:has(.chip.sc)>.cp-pick{grid-row:1/span 2}
 .yp-close .cp-field{max-width:none}
 .yp-close input,.yp-close textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
 .yp-close textarea{min-height:110px}
@@ -276,6 +284,25 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var chosen=function(){var r=planEl.querySelector('input[name="tw-ret"]:checked');return r?r.value:""};
 
     var go=planEl.querySelector("#pp-go"),th=planEl.querySelector("#pp-thread");
+    var hook=planEl.dataset.hook||"";
+    if(hook){
+      // as on the first client page: one box, a note, and a send button that emails the team
+      th.remove();
+      go.insertAdjacentHTML("beforeend",'<p>If you\'ve picked a retainer above, it is included here. Add anything you want us to know, then send it.</p><p id="yp-chosen"></p><label for="yp-note">Notes or questions</label><textarea id="yp-note"></textarea><button type="button" id="yp-send">Send to Shrishti</button><p id="yp-out" role="status"></p>');
+      var ych=$("yp-chosen"),yout=$("yp-out"),showCh=function(){var r=chosen();ych.textContent=r?"Retainer chosen: "+r:"";return r};
+      Array.prototype.forEach.call(planEl.querySelectorAll('input[name="tw-ret"]'),function(r){r.addEventListener("change",showCh)});showCh();
+      $("yp-send").addEventListener("click",function(){
+        var b=this,r=showCh(),note=$("yp-note").value.trim();
+        if(!r&&!note){yout.textContent="Pick a retainer or write a note first.";return}
+        var text="From the Your plan tab. "+(r?"Retainer chosen: "+r+". ":"No retainer chosen yet. ")+(note?"Note: "+note:"");
+        b.disabled=true;yout.textContent="Sending...";
+        rpc("studio_client_thread_post",{p_slug:slug,p_token:token,p_kind:"note",p_name:"",p_body:text,p_extra:r?{retainer:r}:null}).catch(function(){});
+        fetch(hook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({proposal:planEl.dataset.proposal||slug,test:location.hostname==="localhost",picks:[],familiar:[],notes:[],general:text})})
+          .then(function(res){return res.ok?res.json().catch(function(){return null}):null}).then(function(j){if(!j||!j.ok)throw new Error("not sent");yout.textContent="Sent."})
+          .catch(function(){yout.textContent="That didn't send. Please email it to shrishti@thatworksco.com."}).then(function(){b.disabled=false});
+      });
+      return;
+    }
     go.insertAdjacentHTML("beforeend",'<p id="cp-go-text">If this looks right, say so here and we will get started.'+(planEl.querySelector('input[name="tw-ret"]')?' Pick a retainer option above first if you have one in mind. You can decide that later too.':'')+'</p>'+
       '<div class="cp-field"><label for="cp-go-name">Your name</label><input id="cp-go-name" type="text" autocomplete="name"></div>'+
       '<div class="cp-row"><button class="cp-cta" id="cp-go" type="button">Yes, go ahead</button></div><p class="cp-small" id="cp-go-out" role="status"></p>');
@@ -359,8 +386,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
     var ids=M.map(function(m){return m.id});
     var S={order:ids.slice(),picked:{},fails:{},notes:{},from:""};
+    var fullEl=main.id==="tw-full"?main:main.querySelector("#tw-full"),hook=fullEl&&fullEl.dataset.hook||"",copied=fullEl&&fullEl.dataset.copied||"",sug=(fullEl&&fullEl.dataset.suggest||"").split(",").filter(function(x){return byId[x]});
+    if(sug.length){sug.forEach(function(id){S.picked[id]=1})}   // the suggested start, in module order
+    else{
     M.forEach(function(m){if(m.inScope)S.picked[m.id]=1});
     var first=M.filter(function(m){return m.inScope}).sort(function(x,y){return x.rank-y.rank}).map(function(m){return m.id});S.order=first.concat(ids.filter(function(x){return first.indexOf(x)<0}));
+    }
+    if(hook){var nf=$("cp-from").parentNode;nf.style.display="none";$("cp-out").insertAdjacentHTML("afterend",'<p class="cp-small">The button emails this summary to Shrishti'+(copied?", with "+copied.replace(/</g,"&lt;")+" copied":"")+'.</p>')}
     try{
       var saved=JSON.parse(localStorage.getItem(PLAN));
       if(saved&&Array.isArray(saved.order)){
@@ -440,6 +472,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       var b=$("cp-send"),out=$("cp-out");
       var payload={picks:picked().map(function(id){return byId[id].name}),familiar:failList(),notes:noteList(),general:(S.notes.general||"").trim(),from:(S.from||"").trim(),test:location.hostname==="localhost"};
       b.disabled=true;out.textContent="Sending…";
+      if(hook){
+        rpc("studio_client_reply",{p_slug:slug,p_token:token,p_payload:payload}).catch(function(){});
+        fetch(hook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({proposal:fullEl.dataset.proposal||slug,test:payload.test,picks:payload.picks,familiar:payload.familiar,notes:payload.notes,general:payload.general})})
+          .then(function(res){return res.ok?res.json().catch(function(){return null}):null}).then(function(j){if(!j||!j.ok)throw new Error("not sent");out.textContent="Sent. Shrishti"+(copied?", "+copied:"")+(copied?" have it.":" has it.")})
+          .catch(function(){out.textContent="That didn't send. Copy the text and email it to shrishti@thatworksco.com."}).then(function(){b.disabled=false});
+        return;
+      }
       rpc("studio_client_reply",{p_slug:slug,p_token:token,p_payload:payload}).then(function(r){
         if(r&&r.ok)out.textContent="Sent. Shrishti has it.";
         else if(r&&r.reason==="password")out.textContent="This page has been updated since you opened it. Copy the text, reload the page and enter the password again.";
