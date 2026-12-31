@@ -247,7 +247,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var get=function(k){try{return localStorage.getItem(k)||""}catch(e){return""}},put=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
     if(planEl)wrap.classList.add("cp-locked");
     var fh=full.querySelector(".fullhead");if(fh)fh.remove();
-    var defs=[];if(planEl)defs.push(["plan","Your plan",planEl]);defs.push(["full",planEl?"Full proposal":"Proposal",full]);
+    var defs=[];if(planEl)defs.push(["plan","Your plan",planEl]);defs.push(["full",planEl?"Marketing modules":"Proposal",full]);
     Array.prototype.forEach.call(main.querySelectorAll(".xpage"),function(s){defs.push([s.id,s.dataset.title||"More",s])});
     var tabs=el("nav","cp-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Pages");
     var T=defs.map(function(x){
