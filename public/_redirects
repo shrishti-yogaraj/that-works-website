@@ -3,12 +3,16 @@
 /studio/*    https://hq.thatworksco.com/prospects/  301!
 
 # Client proposal pages published from the proposal studio: /proposals/{address}.
-# Pages that exist as files (such as /proposals/psyft/) are served as they are,
-# because these rules never override a real file. The site's own React pages
+# Pages that exist as files are served as they are, because these rules never
+# override a real file. Psyft's old separate pages now open the one page with tabs. The site's own React pages
 # under /proposals are listed first so they keep working.
 /proposals            /index.html                  200
 /proposals/in10s      /index.html                  200
 /proposals/groyouth   /index.html                  200
+/proposals/psyft/modules/*    /proposals/psyft   302
+/proposals/psyft/audit/*      /proposals/psyft   302
+/proposals/psyft/ai-search/*  /proposals/psyft   302
+/proposals/psyft/plan/*       /proposals/psyft   302
 /proposals/*          /proposals/view/index.html   200
 
 /*    /index.html   200
